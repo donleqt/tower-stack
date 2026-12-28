@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fern</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #f6f7f4; color: #1c2a1f; font: 16px/1.4 system-ui; padding: 28px 20px; }
+  main { margin: auto; max-width: 640px; }
+  header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 20px; }
+  h1 { font-size: 26px; }
+  button { background: #1f7a45; border: 0; border-radius: 10px; color: #fff; font: 600 15px system-ui; padding: 10px 16px; }
+  form { display: flex; gap: 10px; margin-bottom: 16px; }
+  form[hidden] { display: none; }
+  input { border: 1px solid #c4cec5; border-radius: 10px; flex: 1; font: inherit; min-width: 0; padding: 10px 12px; }
+  ul { display: grid; gap: 10px; list-style: none; overflow: hidden; padding: 0; }
+  li { align-items: center; background: #fff; border-radius: 14px; box-shadow: 0 1px 3px #0002; display: flex; justify-content: space-between; padding: 16px; touch-action: pan-y; }
+  small { color: #5d6b60; display: block; font-size: 14px; }
+  .done { opacity: .55; }
+</style>
+<main>
+  <header><h1>Today</h1><button id="add">Add plant</button></header>
+  <form hidden><input aria-label="Plant" placeholder="Which plant?"><button>Save</button></form>
+  <ul></ul>
+</main>
+<script>
+  const form = document.querySelector("form"), list = document.querySelector("ul");
+  const add = (name, when) => {
+    const row = document.createElement("li"), text = document.createElement("div"), done = document.createElement("button");
+    text.append(name, Object.assign(document.createElement("small"), { textContent: when }));
+    done.textContent = "Water";
+    const water = () => { row.className = "done"; text.lastChild.textContent = "Watered just now"; done.remove(); };
+    done.onclick = water;
+    let start;
+    row.ontouchstart = (event) => { start = event.touches[0].clientX; };
+    row.ontouchmove = (event) => { row.style.transform = `translateX(${event.touches[0].clientX - start}px)`; };
+    row.ontouchend = () => { if (Math.abs(new DOMMatrix(getComputedStyle(row).transform).e) > 120) water(); row.style.transform = ""; };
+    row.append(text, done);
+    list.prepend(row);
+  };
+  add("Basil", "Every 2 days"); add("Fern", "Every 4 days"); add("Monstera", "Every 7 days");
+  document.querySelector("#add").onclick = () => { form.hidden = false; form.querySelector("input").focus(); };
+  form.onsubmit = (event) => { event.preventDefault(); add(form.querySelector("input").value, "Every 3 days"); form.hidden = true; };
+</script>

@@ -1,0 +1,5 @@
+{
+  "claim": "Stock level is readable in dark mode",
+  "size": [768, 500],
+  "shots": { "dark": { "crop": ".card", "notes": [{ "at": ".tag", "text": "Green on dark green" }, { "at": ".bar", "text": "The bar stands out" }] } }
+}

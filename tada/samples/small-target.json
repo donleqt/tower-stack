@@ -1,0 +1,8 @@
+{
+  "claim": "A pinned tea stands out",
+  "size": [390, 500],
+  "shots": {
+    "before": { "page": "icon-before", "crop": ".tools", "notes": [{ "at": "#pin", "text": "Pinned, looks like the rest" }] },
+    "after": { "page": "icon-after", "crop": ".tools", "notes": [{ "at": "#pin", "text": "Pinned, highlighted" }] }
+  }
+}

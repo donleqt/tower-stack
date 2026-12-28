@@ -1,0 +1,104 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Harbour Tea</title>
+<style>
+*{box-sizing:border-box;margin:0;border:0 solid}body{font:15px/1.5 system-ui,sans-serif;color:#1f2933;background:#f4f5f6}
+main{max-width:760px;margin:auto;padding:20px}h2{font-size:18px;margin:0 0 12px}
+.card,li{background:#fff;border:1px solid #e1e4e8;border-radius:10px;padding:14px 16px}
+ul{list-style:none;padding:0;display:grid;gap:10px}li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+li small{color:#66707c;flex-basis:100%}li b{font-weight:600}.go{margin-left:auto;color:#66707c}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e6f4ea;color:#1b6b34}.late{background:#fdecea;color:#a3261b}.done{background:#eceff2;color:#4a5561}
+.tools{display:flex;gap:6px;align-items:center}.tools button{width:30px;height:30px;border:0;border-radius:6px;background:none;font-size:15px;color:#3b4754}.tools .on{background:#ffe9a8}
+.grid{display:grid;grid-template-columns:90px 1fr;gap:5px 12px;font-size:14px;width:380px}
+footer{position:fixed;inset:0;background:#1f2933cc}
+.dot{width:12px;height:12px;border-radius:9px;background:#1b6b34}
+.dark{background:#14181d;color:#e8ebee}.dark .card{background:#1d232a;border-color:#303842}.dark .tag{background:#15402a;color:#9be3b4}
+.bar{height:8px;border-radius:9px;background:#303842;margin-top:10px}.bar i{display:block;height:100%;border-radius:9px;background:#f2a65a}
+.app{padding-top:48px}.app h2{font-size:15px;margin:0 0 8px}.app ul{gap:8px;margin-bottom:18px}
+.top{position:fixed;inset:0 0 auto;height:52px;padding:0 20px;display:flex;gap:4px;align-items:center;font-size:14px;color:#c3d3ca;background:#20342b}.top b{margin-right:auto;font-size:16px;color:#fff}.top a{padding:5px 11px;border-radius:7px}.top .on{color:#fff;background:#3a5749}
+.app li{display:grid;grid-template-columns:1fr auto auto;gap:0 12px;padding:9px 14px;box-shadow:0 1px 2px #1f29330d}.app li small{grid-area:2/1;font-size:13px}.app li>:not(b,small){grid-row:1/3}.app li button{grid-column:2/4}
+.app .tag{background:#e1e9fd;color:#2546a8}.app .late{background:#fde1df;color:#a02219}.app .done{background:#dcf5e6;color:#14663d}
+.app button{padding:7px 14px;border-radius:8px;background:#1f6f4a;color:#fff;font:600 14px system-ui}.app .plain{background:#fff;color:#1f2933;border:1px solid #cfd5dd}
+.panel{position:fixed;inset:52px 0 0 auto;width:300px;padding:20px;background:#fff;border-left:1px solid #e1e4e8;box-shadow:-8px 0 24px #1f293314;display:flex;flex-direction:column;gap:12px;transform:translateX(100%);visibility:hidden;transition:transform .35s,visibility .35s}.panel.on{transform:none;visibility:visible}
+.panel h2{font-size:18px;margin:0}.panel p{display:flex;justify-content:space-between;font-size:14px;color:#66707c}.panel label{margin-top:8px;font-size:13px;color:#66707c}#day{font-size:20px;font-weight:600;color:#1f2933}.panel button:last-child{margin-top:auto}
+</style><main></main>
+<script>
+const orders = [["Oolong, 40 tins", "Delivered 2 March", "Delivered", "done"], ["Sencha, 12 tins", "Due 9 March", "On the way", ""], ["Assam, 25 tins", "Due 4 March", "Late", "late"]];
+const rows = (list) => `<ul>${list.map(([name, when, tag, cls]) => `<li><b>${name}</b><span class="tag ${cls}">${tag}</span><span class="go">›</span><small>${when}</small></li>`).join("")}</ul>`;
+const tools = (on) => `<div class="card tools"><b>Sencha</b><span style="flex:1"></span><button>✎</button><button id="pin" class="${on}">★</button><button>⌫</button></div>`;
+const app = (top, body) => `<div class="app"><header class="top"><b>Harbour Tea</b>${top}</header>${body}</div>`;
+const pack = [["Oolong, 40 tins", "Quay Street Café"], ["Sencha, 12 tins", "Linden Bakery"], ["Assam, 25 tins", "The Reading Room"]];
+const ship = app("<span>6 March</span>", `<h2>To pack</h2><ul id="pack">${pack.map(([name, shop]) => `<li><b>${name}</b><small>${shop}</small><button data-act="ship">Packed</button></li>`).join("")}</ul><h2>Ready for the boat</h2><ul id="boat"><li><b>Earl Grey, 8 tins</b><small>Hotel Meridian</small></li></ul>`);
+const deliveries = [["Assam, 25 tins", "Due 4 March, The Reading Room", "Late", "late"], ["Oolong, 40 tins", "Due 6 March, Quay Street Café", "Delivered", "done"], ["Sencha, 12 tins", "Due 9 March, Linden Bakery", "On the way", ""], ["Earl Grey, 8 tins", "Due 9 March, Hotel Meridian", "On the way", ""], ["Darjeeling, 18 tins", "Due 10 March, Mill Lane Deli", "On the way", ""]];
+// What a press does on the pages for clips.
+const acts = {
+  ship(button) {
+    const row = button.closest("li");
+    if (location.hash === "#ship-before") return (button.textContent = "Packed ✓");
+    const from = row.getBoundingClientRect();
+    button.remove();
+    document.querySelector("#boat").append(row);
+    const to = row.getBoundingClientRect();
+    row.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: "none" }], { duration: 300, easing: "ease-in-out" });
+  },
+  drift(button, start = performance.now()) {
+    const part = Math.min(1, (performance.now() - start) / 300);
+    button.style.marginLeft = `${200 * part}px`;
+    if (part < 1) requestAnimationFrame(() => acts.drift(button, start));
+  },
+  ask(button) {
+    const request = new XMLHttpRequest();
+    request.addEventListener("loadend", () => (button.textContent = "Saved"));
+    request.send();
+  },
+  later: () => (document.querySelector("#day").textContent = "11 March"),
+  save() {
+    document.querySelector(".panel").classList.remove("on");
+    const row = document.querySelector("li");
+    row.querySelector("small").textContent = `Due ${document.querySelector("#day").textContent}, The Reading Room`;
+    Object.assign(row.querySelector(".tag"), { textContent: "Planned", className: "tag" });
+  },
+};
+document.addEventListener("click", ({ target }) => {
+  if (target.dataset.act) acts[target.dataset.act](target);
+  else if (location.hash === "#visit" && target.closest("li")) document.querySelector(".panel").classList.add("on");
+});
+XMLHttpRequest.prototype.send = function () { // a slow server
+  setTimeout(() => this.dispatchEvent(new ProgressEvent("loadend")), 2000);
+};
+const pages = {
+  before: rows(orders),
+  after: rows([orders[2], orders[1], orders[0]]),
+  "icon-before": tools(""),
+  "icon-after": tools("on"),
+  long: `${"<p style='height:120px'>Tasting note</p>".repeat(30)}<section class="card"><h2>Delivery</h2><p id="slot">Tuesday, 9:00 to 11:00</p><p>Harbour Street 12</p></section>${"<p style='height:120px'>Tasting note</p>".repeat(8)}`,
+  close: `<div class="card grid"><span>Tins</span><span id="tins">12</span><span>Price</span><span id="price">€ 96.00</span><span>Total</span><span id="total">€ 96.00</span></div>`,
+  ...Object.fromEntries(orders.map((o) => [o[3] || "way", rows([o]).replace("<ul>", '<ul style="width:340px">')])),
+  empty: `<ul style="width:340px"><li>No orders yet</li></ul>`,
+  dark: `<div class="card"><h2>Stock <span class="tag">Healthy</span></h2><p>Sencha, 64 tins left</p><div class="bar"><i style="width:64%"></i></div></div>`,
+  clipped: `<div class="card" style="height:60px;overflow:auto"><p style="height:50px">Oolong</p><p id="hidden">Sencha</p></div>`,
+  ...Object.fromEntries([["tight", 12, 4, 12], ["roomy", 28, 10, 24]].map(([name, gap, tiny, pad]) => [
+    name,
+    `<div id="form" style="display:grid;gap:${gap}px;width:440px">${[["Oolong", "Delivered to the shop"], ["Sencha", "Waits for the boat"]].map(([tea, text]) => `<div class="card" id="${tea}" style="padding:${pad}px;display:flex;gap:${tiny}px;align-items:center"><i class="dot"></i><b>${tea}</b><span class="go">${text}</span></div>`).join("")}</div>`,
+  ])),
+  odd: `<div style="display:flex;gap:16px"><span id="cut" style="width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">A long name of a tea</span><button id="ghost" style="border:1px solid transparent;padding:0 16px;background:none">Edit</button></div>
+    <div id="line" style="margin:16px 0"><p>Text</p><hr style="height:1px;margin-top:9px;background:#999"></div>
+    <div id="block"><div style="display:contents"><div class="card">Field</div></div><p style="height:20px"></p></div><p id="next" style="margin-top:16px">Next</p>`,
+  toast: `<div class="card" style="height:300px">Order 12</div><p style="position:fixed;left:200px;top:150px;background:rgb(255, 0, 0);pointer-events:none">Saved</p>`,
+  nested: `<div class="card"><div class="card">Order 12</div></div>`,
+  "ship-before": ship,
+  "ship-after": ship,
+  drift: `<div class="app"><button data-act="drift">Push off</button></div>`,
+  "slow-answer": `<div class="app"><button data-act="ask">Save</button></div>`,
+  pulse: `<style>@keyframes pulse{50%{transform:scale(.5)}}</style><div class="card" style="height:120px;animation:pulse 1s infinite"></div><button>Save</button>`,
+  visit: app(
+    `<a>Orders</a><a class="on">Deliveries</a><a>Stock</a>`,
+    `<h2>Deliveries</h2>${rows(deliveries)}<aside class="panel"><h2>Assam, 25 tins</h2><p>Customer<span>The Reading Room</span></p><p>Total<span>€ 187.00</span></p><label>Delivery day</label><p id="day">4 March</p><button class="plain" data-act="later">Move to 11 March</button><button data-act="save">Save</button></aside>`,
+  ),
+  covered: `<div class="card" id="under">Order 12</div><footer></footer>`,
+};
+const show = () => {
+  document.querySelector("main").innerHTML = pages[location.hash.slice(1)];
+  document.body.className = location.hash === "#dark" ? "dark" : "";
+};
+addEventListener("hashchange", show);
+show();
+</script>

@@ -1,0 +1,7 @@
+{
+  "claim": "The total no longer counts the tins twice",
+  "size": [768, 500],
+  "shots": {
+    "close": { "crop": ".grid", "notes": [{ "at": "#tins", "text": "As ordered" }, { "at": "#price", "text": "For all 12 tins" }, { "at": "#total", "text": "Same as the price" }] }
+  }
+}

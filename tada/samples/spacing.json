@@ -1,0 +1,8 @@
+{
+  "claim": "The order cards have more room",
+  "size": [768, 500],
+  "shots": {
+    "before": { "page": "tight", "crop": "#form", "gaps": [{ "from": "#Oolong", "to": "#Sencha" }, { "from": "#Oolong .dot", "to": "#Oolong b" }, { "padding": "#Sencha" }] },
+    "after": { "page": "roomy", "crop": "#form", "gaps": [{ "from": "#Oolong", "to": "#Sencha" }, { "from": "#Oolong .dot", "to": "#Oolong b" }, { "padding": "#Sencha" }] }
+  }
+}

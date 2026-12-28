@@ -1,0 +1,16 @@
+{
+  "name": "blip-launch",
+  "seconds": 13.2,
+  "lines": [
+    { "say": "Out for lunch?", "at": 0.12 },
+    { "say": "Your agents aren't!", "at": 1 },
+    { "say": "When they need you, Blip tells you!", "at": 2.15 },
+    { "say": "Just tap!", "at": 4.35 },
+    { "say": "Back to lunch!", "at": 6.6 },
+    { "say": "The trail!", "at": 7.47 },
+    { "say": "The kids!", "at": 8.12 },
+    { "say": "Nothing needs you!", "at": 8.85 },
+    { "say": "Blip!", "at": 10.2 },
+    { "say": "Walk away. Know when you're needed!", "at": 10.85 }
+  ]
+}

@@ -1,0 +1,212 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Geist; src: url(geist.woff2); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; }
+  body { color: #fff; font-family: Geist; height: 1080px; overflow: hidden; position: relative; width: 1920px; }
+  body > * { position: absolute; }
+  .caption { font-size: 54px; font-weight: 600; left: 0; letter-spacing: -0.02em; line-height: 1; text-align: center; top: 74px; white-space: nowrap; width: 100%; }
+  .caption.phone { align-items: center; display: flex; font-size: 76px; height: 1080px; left: 120px; line-height: 1.14; text-align: left; text-wrap: balance; top: 0; white-space: normal; width: 700px; }
+  .title { align-items: center; display: flex; flex-direction: column; height: 1080px; justify-content: center; text-align: center; width: 1920px; }
+  .title img { border-radius: 48px; box-shadow: 0 0 0 2px #ffffff24, 0 20px 50px #00000047; height: 216px; margin-bottom: 56px; width: 216px; }
+  .title h1 { font-size: 96px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; white-space: pre-line; }
+  .title p { font-size: 46px; margin-top: 34px; opacity: .88; }
+  #screen { background: #fff; border-radius: 26px; box-shadow: 0 30px 80px #0000004d; overflow: hidden; transform-origin: 0 0; }
+  #screen.phone { border-radius: 44px; }
+  .devices { align-content: center; align-items: end; display: grid; gap: 60px; grid-auto-flow: column; height: 840px; justify-content: center; top: 180px; width: 1920px; }
+  .device { background: #0b0c0e; border-radius: 40px; box-shadow: 0 0 0 2px #ffffff2e, 0 30px 70px #05060a99; padding: 14px; position: relative; }
+  .device img { border-radius: 28px; display: block; }
+  .device.laptop { border-radius: 26px 26px 0 0; margin-bottom: 26px; }
+  .device.laptop img { border-radius: 8px; }
+  .device.laptop::after { background: linear-gradient(#aab1bd, #6d7480); border-radius: 4px 4px 22px 22px; content: ""; height: 26px; inset: 100% -28px auto; position: absolute; }
+  #page { left: 0; position: absolute; top: 0; transform-origin: 0 0; width: 100%; }
+  #page img { display: block; width: 100%; }
+  #pointer { height: 54px; left: 0; position: absolute; top: 0; transform-origin: 4px 3px; }
+  .touch #pointer { display: none; }
+  #finger { background: #6b728080; border: 2px solid #ffffffcc; border-radius: 50%; display: none; height: 44px; left: -22px; position: absolute; top: -22px; width: 44px; }
+  .touch #finger { display: block; }
+  #ring { border: 5px solid var(--accent, #2563eb); border-radius: 50%; height: 90px; left: -45px; position: absolute; top: -45px; width: 90px; }
+</style>
+<body>
+<div class="title" id="intro"><img><h1></h1><p></p></div>
+<div id="screen"><div id="page"><img id="shot"></div><div id="ring"></div><div id="finger"></div>
+<svg id="pointer" viewBox="0 0 26 38"><path d="M3 2v27l6.4-5.8 4.2 10 5-2.1-4.2-9.8H23z" fill="#111" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg></div>
+<div class="title" id="outro"><img><h1></h1><p></p></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; };
+const TURN = 26;
+const addCaption = ({ isPhone, say }) => {
+  const element = document.createElement("div");
+  element.className = "caption";
+  element.classList.toggle("phone", isPhone);
+  element.append(Object.assign(document.createElement("span"), { textContent: say }));
+  document.body.append(element);
+  return element;
+};
+/** Stops when a line does not fit: one row above a wide screen, four beside a phone. */
+window.checkCaptions = async (lines) => {
+  await document.fonts.load("600 40px Geist");
+  const long = lines.filter((line) => {
+    const element = addCaption(line), box = element.firstChild.getBoundingClientRect();
+    element.remove();
+    return line.isPhone ? box.width > 700 || box.height > 76 * 1.14 * 4 + 4 : box.width > 1680;
+  });
+  if (long.length) throw new Error(`Too long for one caption: ${long.map(({ say }) => say).join(" | ")}`);
+};
+/** Where a page of this size sits. A wide screen stays where it is and the camera moves inside it. A phone comes closer as a whole. */
+const layoutOf = (view) => {
+  const isPhone = view.height > view.width;
+  const HEIGHT = isPhone ? 960 : Math.min(840, 1680 * view.height / view.width);
+  const WIDTH = HEIGHT * view.width / view.height;
+  const size = WIDTH / view.width;
+  const middle = isPhone ? 1370 : 960;
+  // Past this, one point of the picture covers more than one of the video.
+  const sharpest = Math.max(1, view.scale / size);
+  const clamp = (at, room) => Math.min(room, Math.max(0, at));
+  return {
+    isPhone, middle, size, WIDTH,
+    style: { height: `${HEIGHT}px`, left: isPhone ? "0" : `${middle - WIDTH / 2}px`, top: isPhone ? "0" : `${180 + (840 - HEIGHT) / 2}px`, width: `${WIDTH}px` },
+    // For a phone, y is the top of the phone in the video.
+    WIDE: { x: 0, y: isPhone ? 60 : 0, z: 1 },
+    /** The view that has a box in its middle, with air around it, never past the edge of the page or the sharpness of its picture. */
+    viewOf: ({ bottom, left, right, top }) => {
+      const air = 36;
+      if (isPhone) {
+        const z = Math.max(1, Math.min(sharpest, 1.9, 1000 / ((right - left) * size), 960 / ((bottom - top + 2 * air) * size)));
+        const edges = [60, 1020 - HEIGHT * z].sort((a, b) => a - b);
+        return { x: 0, y: Math.min(edges[1], Math.max(edges[0], 540 - (top + bottom) / 2 * size * z)), z };
+      }
+      const z = Math.max(1, Math.min(sharpest, view.width / (right - left + 2 * air), view.height / (bottom - top + 2 * air)));
+      return { x: clamp((left + right - view.width / z) / 2, view.width - view.width / z), y: clamp((top + bottom - view.height / z) / 2, view.height - view.height / z), z };
+    },
+  };
+};
+/** Several pages side by side, each drawn as the device of its size. */
+const addDevices = (views) => {
+  const row = document.createElement("div");
+  row.className = "devices";
+  // A phone is a little lower than what stands beside it.
+  const shares = views.map(({ width }) => (width < 500 ? .86 : 1) / (views.some((view) => view.width >= 500) ? 1 : .86));
+  const height = Math.min(660, (1720 - 88 * views.length) / views.reduce((sum, view, n) => sum + shares[n] * view.width / view.height, 0));
+  row.append(...views.map((view, n) => {
+    const device = document.createElement("div");
+    device.className = view.width > view.height ? "device laptop" : "device";
+    const image = new Image(height * shares[n] * view.width / view.height, height * shares[n]);
+    device.append(image);
+    return device;
+  }));
+  $("outro").before(row);
+  return row;
+};
+/** Set by make.mjs: the recording, the look, and how long the title cards stay. */
+window.load = async ({ base, frames, intro, look, outro, scenes, steps }) => {
+  document.body.style.background = look.background;
+  if (look.text) document.body.style.color = look.text;
+  if (look.accent) document.body.style.setProperty("--accent", look.accent);
+  for (const [id, { text, title }] of Object.entries({ intro, outro })) {
+    $(id).querySelector("img").src = look.icon;
+    $(id).querySelector("h1").textContent = title;
+    $(id).querySelector("p").textContent = text;
+  }
+  const from = intro.length, end = from + frames.length, total = end + outro.length;
+  /** One stretch for as long as the same sizes are on screen. */
+  const stretches = [];
+  // Side by side, only the caption and the camera's rest matter, and those are the wide ones.
+  frames.forEach(({ scene }, i) => {
+    if (i && scene === frames[i - 1].scene) return;
+    const views = scenes[scene], key = JSON.stringify(views);
+    if (key !== stretches.at(-1)?.key) stretches.push({ key, row: views.length > 1 && addDevices(views), start: i, isTouch: views[0].isTouch, view: views[0], ...layoutOf(views.length > 1 ? { height: 1, scale: 1, width: 2 } : views[0]) });
+  });
+  stretches.forEach((stretch, n) => { stretch.stop = stretches[n + 1]?.start ?? frames.length; });
+  const stretchAt = (i) => stretches.findLast(({ start }) => i >= start);
+  // Where the camera goes and when. It leaves for the target when that is there, and back when the next step has none.
+  const camera = [{ at: 0, cut: true, goal: stretches[0].WIDE }];
+  frames.forEach(({ scene }, i) => { if (i && scene !== frames[i - 1].scene) camera.push({ at: i, cut: true, goal: stretchAt(i).WIDE }); });
+  for (const { box, from: at, zoomFrom } of steps) {
+    // Someone who sees a new page needs a moment to see which one it is.
+    const isNew = camera.some((point) => point.cut && point.at && point.at === zoomFrom);
+    const point = box ? { at: zoomFrom + (isNew ? 24 : 0), goal: stretchAt(zoomFrom).viewOf(box) } : { at, goal: stretchAt(at).WIDE };
+    // The page can be gone before the camera leaves.
+    if (!box || frames[point.at]?.scene === frames[zoomFrom].scene) camera.push(point);
+  }
+  camera.sort((a, b) => a.at - b.at || Number(Boolean(b.cut)) - Number(Boolean(a.cut)));
+  const look_ = (i, { isPhone }) => {
+    let now;
+    for (const { at, cut, goal } of camera) {
+      if (i < at) break;
+      if (cut) { now = goal; continue; }
+      const k = ease((i - at) / TURN), old = now;
+      // Zoom by ratio, so that it feels even.
+      const z = old.z * (goal.z / old.z) ** k;
+      const share = goal.z === old.z ? k : isPhone ? (z - old.z) / (goal.z - old.z) : (1 / z - 1 / old.z) / (1 / goal.z - 1 / old.z);
+      now = { x: old.x + (goal.x - old.x) * share, y: old.y + (goal.y - old.y) * share, z };
+    }
+    return now;
+  };
+  // A caption moves when the layout does.
+  const lines = steps.flatMap(({ from: start, say, to }) =>
+    stretches.filter((stretch) => stretch.start < to && stretch.stop > start).map((stretch) => ({ end: from + Math.min(to, stretch.stop), isPhone: stretch.isPhone, say, start: from + Math.max(start, stretch.start) })));
+  await window.checkCaptions(lines);
+  const captions = lines.map((line) => ({ ...line, element: addCaption(line) }));
+  const presses = frames.flatMap(({ press }, i) => press ? [i] : []);
+  const cuts = camera.filter(({ at, cut }) => cut && stretchAt(at).start !== at).map(({ at }) => at);
+  const shown = (t, start, stop, count, out) => Math.min(start <= 0 ? 1 : ease((t - start) / count), stop >= total ? 1 : 1 - ease((t - stop + out) / out));
+  const show = async (image, file) => {
+    if (image.dataset.file === file) return;
+    image.src = `${base}/${file}`;
+    await image.decode();
+    image.dataset.file = file;
+  };
+  window.seek = async (t) => {
+    const i = Math.min(frames.length - 1, Math.max(0, t - from)), frame = frames[i];
+    const stretch = stretchAt(i), { isPhone, isTouch, middle, row, size, start, stop, style, WIDTH } = stretch;
+    await Promise.all((row ? [...row.querySelectorAll("img")] : [$("shot")]).map((image, n) => show(image, frame.images[n])));
+    Object.assign($("screen").style, style);
+    $("screen").classList.toggle("phone", isPhone);
+    $("screen").classList.toggle("touch", isTouch);
+    const at = look_(i, stretch), scale = isPhone ? size : size * at.z;
+    $("page").style.transform = isPhone ? "none" : `translate(${-at.x * scale}px, ${-at.y * scale}px) scale(${at.z})`;
+    const cut = cuts.findLast((n) => i >= n && n > start);
+    $("page").style.opacity = cut === undefined ? 1 : ease((i - cut + 1) / 10);
+    const x = (frame.x - at.x) * scale, y = (frame.y - (isPhone ? 0 : at.y)) * scale;
+    const press = presses.findLast((n) => i >= n && i < n + 14);
+    $("pointer").style.transform = `translate(${x - 4}px, ${y - 3}px) scale(${press !== undefined && i < press + 5 ? .86 : 1})`;
+    $("ring").style.opacity = press === undefined ? 0 : 1 - (i - press) / 14;
+    $("ring").style.transform = `translate(${x}px, ${y}px) scale(${.3 + (i - (press ?? i)) / 14})`;
+    // The finger fades in just before it touches, and out after.
+    let away = 0;
+    while (away < 8 && !frames[i + away]?.isDown && !frames[i - away]?.isDown) away += 1;
+    $("finger").style.opacity = 1 - away / 8;
+    $("finger").style.transform = `translate(${x}px, ${y}px)`;
+    const put = (element, start, stop, rise = 0, count = 9, out = count) => {
+      const seen = shown(t, start, stop, count, out);
+      element.style.opacity = seen;
+      element.style.visibility = seen ? "visible" : "hidden";
+      if (rise) element.style.transform = `translateY(${(1 - ease((t - start) / count)) * rise}px)`;
+    };
+    put($("intro"), 0, from);
+    for (const { row: other } of stretches) if (other) other.style.visibility = "hidden";
+    $("screen").style.visibility = "hidden";
+    // One layout is gone before the next one comes, never through each other.
+    put(row || $("screen"), start ? from + start : from - 5, stop < frames.length ? from + stop : end + 4, 60, 12, stop < frames.length ? 8 : 12);
+    if (isPhone) {
+      const rise = (1 - ease((t - from - (start || -5)) / 12)) * 60;
+      $("screen").style.transform = `translate(${middle - WIDTH * at.z / 2}px, ${at.y + rise}px) scale(${at.z})`;
+    }
+    put($("outro"), end, total);
+    for (const { element, end: last, start: first } of captions) put(element, first, last, 14, 6);
+  };
+  await document.fonts.load("600 40px Geist"); await document.fonts.load("400 40px Geist");
+  await Promise.all([...document.querySelectorAll(".title img")].map((image) => image.decode()));
+  // Text that the zoom cuts, in the picture that the contact sheet shows of each step.
+  const cut = steps.map(({ still, texts, to }) => {
+    const i = still ?? to - 8, stretch = stretchAt(i), { isPhone, row, size, view } = stretch, { x, y, z } = look_(i, stretch);
+    if (row || z === 1) return [];
+    const [left, right, top, bottom] = isPhone ? [0, view.width, -y / size / z, (1080 - y) / size / z] : [x, x + view.width / z, y, y + view.height / z];
+    const isAcross = (edge, from, to) => from < edge - 2 && to > edge + 2;
+    return texts.filter((box) => (isAcross(left, box.left, box.right) || isAcross(right, box.left, box.right)) && box.bottom > top && box.top < bottom || (isAcross(top, box.top, box.bottom) || isAcross(bottom, box.top, box.bottom)) && box.right > left && box.left < right).map(({ text }) => text);
+  });
+  return { cut, from, total };
+};
+</script>

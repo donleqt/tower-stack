@@ -1,0 +1,8 @@
+{
+  "claim": "Late orders come first",
+  "size": [768, 700],
+  "shots": {
+    "before": { "crop": "main ul", "notes": [{ "n": 1, "at": "li >> Assam", "text": "Late, yet at the bottom" }, { "n": 2, "at": "li >> Oolong", "text": "Delivered, yet on top" }] },
+    "after": { "crop": "main ul", "notes": [{ "n": 1, "at": "li >> Assam", "text": "Now on top" }, { "n": 2, "at": "li >> Oolong", "text": "Now last" }] }
+  }
+}

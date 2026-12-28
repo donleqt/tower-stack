@@ -1,0 +1,7 @@
+{
+  "size": [440, 500],
+  "shots": {
+    "pin": { "claim": "A pinned tea stands out", "page": "icon-after", "crop": ".tools", "notes": [{ "at": "#pin", "text": "Pinned, highlighted" }] },
+    "total": { "claim": "The total no longer counts the tins twice", "page": "close", "crop": ".grid", "notes": [{ "at": "#price", "text": "For all 12 tins" }, { "at": "#total" }] }
+  }
+}

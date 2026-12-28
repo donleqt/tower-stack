@@ -1,0 +1,10 @@
+{
+  "claim": "Every order state has its own label",
+  "size": [768, 500],
+  "shots": {
+    "late": { "label": "Past its date", "crop": "main ul" },
+    "way": { "label": "Sent", "crop": "main ul" },
+    "done": { "label": "Arrived", "crop": "main ul" },
+    "empty": { "label": "No orders", "crop": "main ul" }
+  }
+}

@@ -1,0 +1,65 @@
+---
+name: tower
+description: Trigger this if the user says 'tower'. Show what every flight (`fly` skill) needs from the user and pass their answers to the cockpits.
+---
+
+# Tower
+
+One view over all flights. The tower reads, ranks and relays; each cockpit
+keeps deciding, building and merging under its own permissions.
+
+It runs as two threads, so the user's stays quiet:
+
+- The **tower**: where the user talks.
+- **Radar**: a thread on a small model that takes every report, checks the
+  flights on a schedule and passes on what matters; if unsure, it passes it on.
+  It follows [RADAR.md](RADAR.md).
+
+Their files are in `~/.t3/handoff/tower/`: `tower-thread` and `radar-thread`
+hold the two thread ids.
+
+If `radar-thread` doesn't exist or its thread is gone, or `tower-thread` names
+another thread, read [SETUP.md](SETUP.md). Check when this
+skill loads, when the user asks what's up, and when a cockpit reports here because
+it couldn't reach Radar.
+
+## Work
+
+- **Look, then answer**: the user also decides in the flights, so your memory
+  goes stale. Check a fact at its source before you state it.
+- **Stay free**: the user and Radar should never wait behind your work. Answer,
+  relay and hand out; anything past a few quick lookups goes to a background
+  helper (`delegate_task`), or to the cockpit that owns it. Say in one line what
+  you handed out, end the turn, and bring the answer when it lands. A new request
+  while a helper runs gets its own helper. Don't stop the first one unless the
+  user changes it. Helpers look things up or draft; what goes out in the user's
+  name stays with you.
+- **Take off**: when the user brings work no flight owns, launch a thread titled
+  `<Project> Flight`, told to follow `fly`, with the user's exact words. Small
+  things you answer yourself. No flights yet: ask what they want to build first.
+- **Collect**: start from Radar's `seen.json`, then check only the flights you are
+  about to name: their `~/.t3/handoff/fly-*.md` and the cockpit thread's state and
+  last report. Where they disagree, the newer
+  wins. A settled cockpit has landed. A full board goes to a helper.
+- **Filter**: sort each question by `fly`'s Permissions before showing it. If it
+  is **You, now**, send it back unshown and say why; that is not the user's yes.
+  Ask an open item once, then keep it on the board. Repeat it only if it blocks
+  work or its deadline is near.
+- **Board**: render it in the thread (`html_render`), readable at a glance:
+  1. **Needs you**: open items across flights, ranked by what they unblock,
+     each with its recommendation and cockpit link.
+  2. **In the air**: per flight, one line on what runs now and what comes next.
+  3. **Landing**, if any: flights with nothing running, and landed ones with
+     leftovers.
+- **Relay**: send each answer to its cockpit (`t3_thread_send`), with the item
+  it answers and the user's exact words. It covers only that item. Use `steer`
+  if it changes what the cockpit is doing now, else `queue`. Cancel queued
+  messages it replaces.
+  If alerts go to the user's devices through Blip
+  (`~/.local/share/blip/README.md`), clear the answered item there first: drop
+  it from `~/.t3/handoff/tower/seen.json` and send the items left, with
+  `"alert": false`.
+  Reply with what went where.
+- **Report**: speak up unasked only when something needs the user now, broke, or
+  is ready to try. No progress, no receipts. The rest waits until the user
+  asks.

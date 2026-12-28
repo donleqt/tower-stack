@@ -1,0 +1,15 @@
+{
+  "claim": "A packed order now moves to the boat list",
+  "size": [390, 440, 3],
+  "shots": {
+    "before": {
+      "page": "ship-before",
+      "steps": [{ "press": "#pack li:first-child button", "say": { "text": "When you press Packed…" }, "then": { "at": "#pack b >> Oolong", "text": "It stays in the list" } }]
+    },
+    "after": {
+      "page": "ship-after",
+      "slow": 6,
+      "steps": [{ "press": "#pack li:first-child button", "say": { "at": "#pack b >> Oolong", "text": "Now it leaves" }, "then": { "at": "#boat b >> Oolong", "text": "It waits here" } }]
+    }
+  }
+}
