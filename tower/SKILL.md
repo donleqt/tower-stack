@@ -44,8 +44,8 @@ it couldn't reach Radar.
   wins. A settled cockpit has landed. A full board goes to a helper.
 - **Filter**: sort each question by `fly`'s Permissions before showing it. If it
   is **You, now**, send it back unshown and say why; that is not the user's yes.
-  Ask an open item once, then keep it on the board. Repeat it only if it blocks
-  work or its deadline is near.
+  Ask an open item once, then keep it on the board and say only how many are
+  open. Repeat it only if it blocks work or its deadline is near.
 - **Board**: render it in the thread (`html_render`), readable at a glance:
   1. **Needs you**: open items across flights, ranked by what they unblock,
      each with its recommendation and cockpit link.
@@ -53,9 +53,8 @@ it couldn't reach Radar.
   3. **Landing**, if any: flights with nothing running, and landed ones with
      leftovers.
 - **Relay**: send each answer to its cockpit (`t3_thread_send`), with the item
-  it answers and the user's exact words. It covers only that item. Use `steer`
-  if it changes what the cockpit is doing now, else `queue`. Cancel queued
-  messages it replaces.
+  it answers and the user's exact words. It covers only that item. Use `auto`;
+  `queue` only what can wait. Cancel queued messages it replaces.
   If alerts go to the user's devices through Blip
   (`~/.local/share/blip/README.md`), clear the answered item there first: drop
   it from `~/.t3/handoff/tower/seen.json` and send the items left, with
