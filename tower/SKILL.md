@@ -35,7 +35,8 @@ it couldn't reach Radar.
   user changes it. Helpers look things up or draft; what goes out in the user's
   name stays with you.
 - **Take off**: when the user brings work no flight owns, launch a thread titled
-  `<Project> Flight`, told to follow `fly`, with the user's exact words. Small
+  `<Project> Flight`, told to follow `fly`, with the user's exact words. It starts
+  in your T3 group: ungroup it, then add it to the group that fits. Small
   things you answer yourself. No flights yet: ask what they want to build first.
 - **Collect**: start from Radar's `seen.json`, then check only the flights you are
   about to name: their `~/.t3/handoff/fly-*.md` and the cockpit thread's state and
