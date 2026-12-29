@@ -42,7 +42,7 @@ Work alone, in any agent.
 | Skill | Say | What it does |
 | --- | --- | --- |
 | [tada](tada/SKILL.md) | "tada this PR" | Shows a change in marked-up pictures a reviewer gets in seconds. |
-| [film](film/SKILL.md) | "film this feature" | Makes a short demo video with voice, zoom and captions, for people new to the product. Also a short launch ad with music. |
+| [film](film/SKILL.md) | "film blip demo" | Makes a video of a product: a demo with voice and captions, a short intro with music, or a fast ad. |
 
 `tada` needs [agent-browser](https://github.com/vercel-labs/agent-browser) (`npm i -g agent-browser && agent-browser install`), and `ffmpeg` for clips. `film` needs `ffmpeg`, Playwright and a voice, which it helps you set up.
 

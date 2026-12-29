@@ -1,7 +1,6 @@
 # Launch ad
 
-10 to 20 seconds that make someone want the product. From part 1 keep who, what and why; its
-lengths, counts and title card don't apply. The product is on screen within 2 seconds, and its name
+10 to 20 seconds that make someone want the product. The product is on screen within 2 seconds, and its name
 and icon come last.
 
 ## Write it
@@ -13,37 +12,28 @@ and icon come last.
 
 ## Build it
 
-Work in a scratch folder. Copy `sample/` there, without `ui/`: a finished ad to change, not to imitate.
+As in part 3 of [SKILL.md](../SKILL.md), starting from a copy of `sample/` without `ui/`: a finished
+ad to change, not to imitate.
 
-- `ad.json`: length, and the lines with the second each one starts. The voice is an
-  energetic, smiling American man, `voice.wav`. For another one, add `"voice"` with a description:
-  that needs `VoiceDesign`, and each read is then a different person.
-- `page.html`: 1920 x 1080, drawn from the time alone by `window.seek(t)`, so no CSS animations or
-  timers. `window.ready` waits for fonts and pictures.
-- `music.mjs`: original music and sounds. A beat every 0.5 s. Move its sounds when a scene moves.
-
-Picture the real app's pieces (a row, a button, a message) one by one with Playwright at
-`deviceScaleFactor` 4 or more, then move those pictures: in 3D, from one into the next, always
-drifting a little. A product without its own screen may be drawn in HTML, with only what it really
-does: tell the user. Few, big words. Cuts land on the beat. After the fast part, one calm moment.
+- The voice is an energetic, smiling American man, `voice.wav`. For another one, add `"voice"` to
+  `ad.json` with a description: that needs `VoiceDesign`, and each read is then a different person.
+- A beat every 0.5 s, and cuts land on it.
+- Move the pieces of the app (a row, a button, a message) in 3D, always drifting a little. A product
+  without its own screen may be drawn in HTML, with only what it really does: tell the user.
+- Few, big words. After the fast part, one calm moment.
 
 ```sh
-# PLAYWRIGHT_FROM as in the demo
-node <skill>/launch/launch.mjs <folder> stills 0.5,1.2,3  # stills.png: these seconds
-node <skill>/launch/launch.mjs <folder> read 12           # 12 reads, about a minute, with measurements
-node <skill>/launch/launch.mjs <folder> video             # silent.mp4, and video.png to check it
-node <skill>/launch/launch.mjs <folder> mix 3 7           # a video with sound for each of these reads
+node <skill>/launch/launch.mjs <folder> read 12  # 12 reads, about a minute, with measurements
+node <skill>/launch/launch.mjs <folder> mix 3 7  # a video with sound for each of these reads
 ```
 
 1. `read` first: it shows how long each line takes. Set the scenes to that. After a changed
    line, read again.
-2. `stills`, about 20, until every scene reads well. Look for cut or overlapping text and empty
-   moments. Then `video`.
+2. `stills`, then `video`.
 3. `mix` the 3 best: every line fits, the pitch moves a lot, most line ends hold or lift. A man far
    above 250 Hz sounds like a boy.
 
-Give the user the 3 videos, the length, and what is staged or drawn. You can't hear them: the user
-picks by ear. Publish nothing without their yes.
+Give the user the 3 videos: they pick by ear.
 
 ## Setup, once
 

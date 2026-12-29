@@ -1,4 +1,4 @@
-// Makes a launch ad from a folder with ad.json, page.html and music.mjs. LAUNCH.md says how.
+// Makes a video from a folder with ad.json, page.html and music.mjs. SKILL.md says how.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -50,7 +50,7 @@ const video = async () => {
     pages.map(async (page, n) => {
       const out = spawn(
         "ffmpeg",
-        ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", `${FPS * BLUR}`, "-i", "-", "-vf", `tmix=frames=${BLUR},select=eq(mod(n\\,${BLUR})\\,${BLUR - 1}),setpts=N/${FPS}/TB,format=yuv420p`, "-r", `${FPS}`, "-c:v", "libx264", "-crf", "14", "-preset", "fast", `part${n}.mp4`],
+        ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", `${FPS * BLUR}`, "-i", "-", "-vf", `tmix=frames=${BLUR},select=eq(mod(n\\,${BLUR})\\,${BLUR - 1}),setpts=N/${FPS}/TB,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p`, "-r", `${FPS}`, "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "14", "-preset", "fast", `part${n}.mp4`],
         { stdio: ["pipe", "inherit", "inherit"] }
       );
       const closed = new Promise((resolve) => out.on("close", resolve));
@@ -131,7 +131,31 @@ const mix = (read) => {
   console.log(`${out}: the voice is ${over.join(", ")} dB over the music, line by line`);
 };
 
-const commands = { mix: () => rest.forEach(mix), read: () => reads(Number(rest[0] ?? 12)), stills: () => stills(rest[0].split(",").map(Number)), video };
+// Kokoro reads each line. The ad has its own voice, in `read` and `mix`.
+const spoken = async () => {
+  const { speak } = await import("../speak.mjs");
+  return speak(ad.lines.map((line) => line.say), "voice");
+};
+
+const voices = async () => {
+  for (const [n, { seconds }] of (await spoken()).entries()) {
+    const { at, say } = ad.lines[n];
+    const next = ad.lines[n + 1]?.at ?? ad.seconds;
+    console.log(`${seconds.toFixed(2)} s, at ${at}${at + seconds > next ? ", RUNS INTO THE NEXT" : ""}: ${say}`);
+  }
+};
+
+const sound = async () => {
+  execFileSync("node", ["music.mjs"], { stdio: "inherit" });
+  const files = ad.lines?.length ? await spoken() : [];
+  const lines = files.map((_, n) => `[${n + 2}]aresample=48000,pan=stereo|c0=c0|c1=c0,adelay=${Math.round(ad.lines[n].at * 1000)}:all=1[v${n}]`);
+  const mixed = files.length
+    ? `${lines.join(";")};${files.map((_, n) => `[v${n}]`).join("")}amix=inputs=${files.length}:normalize=0:duration=longest,apad=whole_dur=${ad.seconds},asplit[voice][key];[1]volume=-7dB[m];[m][key]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=300[music];[voice][music]amix=inputs=2:normalize=0`
+    : "[1]anull";
+  ffmpeg("-i", "silent.mp4", "-i", "music.wav", ...files.flatMap(({ path }) => ["-i", path]), "-filter_complex", `${mixed},loudnorm=I=-15:TP=-1.5[mix]`, "-map", "0:v", "-map", "[mix]", "-t", `${ad.seconds}`, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", `${ad.name}.mp4`);
+};
+
+const commands = { mix: () => rest.forEach(mix), read: () => reads(Number(rest[0] ?? 12)), sound, stills: () => stills(rest[0].split(",").map(Number)), video, voice: voices };
 if (!commands[command]) {
   throw new Error(`Commands: ${Object.keys(commands).join(", ")}`);
 }
