@@ -85,6 +85,11 @@ set the words in the brand's ink.
 
 ## 4. Build it
 
+For an intro or ad, let the user choose first: 3 boards of about 6 stills, the same story, each
+built on a different idea, not the same one in new colors, plus 3 short music clips. Suggest one
+board and one clip, and say why. Then test the hardest movement for a few seconds, with sound,
+before the whole film. If they can't choose now, go with your suggestion and say so.
+
 A video is one page drawn from the time alone, so every frame is exact. Work in a scratch folder,
 never in the project, with:
 
