@@ -23,8 +23,10 @@ to use it.
   letter, each step of a drag or scroll, so it moves like a live screen. Zoom until the part in
   question fills the window, with whole lines of text inside it.
 - A drawn pointer that travels, clicks with a ring, and rests off the text.
-- Each place has its own flat color from the brand. The world slides from one to the next, and the
+- Each place is its own scene in the product's look. The world slides from one to the next, and the
   icon hops along.
+- Show what people get back in their life, in whatever picture fits this product. When the app's screen
+  already shows it, add nothing.
 - Captions below the window, 40 px or more, one phrase at a time, with the voice. When the app
   writes something for the user, highlight it as it is spoken.
 

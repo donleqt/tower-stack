@@ -12,7 +12,7 @@ and icon come last.
 
 ## Build it
 
-As in part 3 of [SKILL.md](../SKILL.md), starting from a copy of `sample/` without `ui/`: a finished
+As in part 4 of [SKILL.md](../SKILL.md), starting from a copy of `sample/` without `ui/`: a finished
 ad to change, not to imitate.
 
 - The voice is an energetic, smiling American man, `voice.wav`. For another one, add `"voice"` to

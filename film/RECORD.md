@@ -56,7 +56,7 @@ line says.
 
 ## 4. Choose the cover
 
-Build the background from the product's liveliest color. The icon must stand out at a glance,
+Build the background from the product's look, part 3 of [SKILL.md](SKILL.md). The icon must stand out at a glance,
 never dark on dark. On a bright background, set a dark
 `text`. Lines and shapes stay clear of the words.
 

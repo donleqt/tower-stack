@@ -16,7 +16,7 @@ to get it.
 - One shape morphs through every scene, from the first object to the icon at the end. It grows,
   folds and bounces with springs, never a fade between slides.
 - Rebuild the few pieces of the app that matter with its own markup and styles, large and alone on a
-  flat brand color, showing only what the app really does. No whole screens, small print or long
+  ground from its look, showing only what the app really does. No whole screens, small print or long
   addresses.
 - The headline is big, 90 px or more, in one place, and comes in word by word. Give it time to be
   read before the picture moves on.

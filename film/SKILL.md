@@ -17,7 +17,7 @@ Pick the kind, whatever the word order ("film blip demo", "blip demo film"):
 
 When no kind is named, choose demo or intro by where people will meet the video, and say which and
 why in one line. Unclear: demo. For a plain screen recording, or several devices side by side, do
-parts 1 and 2, then [RECORD.md](RECORD.md) instead of part 3.
+parts 1 to 3, then [RECORD.md](RECORD.md) instead of part 4.
 
 ## 1. Find the story
 
@@ -54,7 +54,36 @@ hype. Cut settings, setup and side features.
   (a clean T3 Code with written agents). Read only the comment, and don't write these again.
 - When the staging takes more than a page, try it alone first, with one picture of each state you will film.
 
-## 3. Build it
+## 3. Take its look
+
+With the name covered, someone who knows the product should say: this film is by the same people.
+Everything you add, such as grounds, type, captions, marks, cards and the end, looks like their best poster.
+
+Look at pictures of what it shows the world: its website (for an internal tool, the brand's), the app, the icon,
+the top of its README. Read exact values from the running pages (`getComputedStyle`) or its code. Then write
+`look.md` in the scratch folder, each line with where you saw it:
+
+- **Colors, and the job of each**: weigh each by how much of the product people see in it, over several screens.
+  Grounds, ink and accent come from what is everywhere; a color seen once stays a one-off or stays out. The icon
+  counts: its ground can fill a scene. An accent that means something keeps that meaning and stays small.
+- **Type**: family, weights, size against its neighbors, tracking, case, left or centered. Use the product's own font
+  file, or the system font if it uses that, else the closest free one you have, and tell the user which.
+- **Shape and space**: corners, lines, shadows, how full a page is.
+- **Its own thing**: what people meet there again and again and nobody else has, such as a kind of picture, a shape or a detail of the icon.
+- **Mood and motion**: calm or loud, and how its own things move.
+
+When the website and the app differ, what you add follows the website, and the app stays itself in its window.
+A piece the app already has, such as a status tag, keeps the app's own look wherever you draw it.
+
+Every scene comes from `look.md`, and the film still has highs and lows: the big moments, such as the product's
+entrance and the end, get the strongest thing in there. People, places and things you draw stay lively, in tints and
+shades of its colors. When there is little to find, make more of it with size, light and place, not with a color,
+font or shape from outside. An earlier film or the sample gives you structure, never its look.
+
+Words you add keep a contrast of 4.5 to 1. When the brand's color is too weak for that, make it the ground or a mark, and
+set the words in the brand's ink.
+
+## 4. Build it
 
 A video is one page drawn from the time alone, so every frame is exact. Work in a scratch folder,
 never in the project, with:
@@ -82,6 +111,9 @@ node <skill>/launch/launch.mjs <folder> video             # silent.mp4, and vide
 
 Look at about 20 stills, moments in the middle of a move included, note every fault, and repair them
 in one edit. `video` takes several minutes, so run it once the stills are right.
+
+Put your stills next to its website and app. Name where each thing you added comes from in the product, and
+redo what comes from nowhere.
 
 Check: nothing overlaps or is cut at an edge, the text that matters is readable on a phone (28 px or
 more in the frame), nothing stands still for over 3 seconds, every caption is true of its picture, no
