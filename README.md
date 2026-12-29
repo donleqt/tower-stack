@@ -9,7 +9,7 @@ Run many agents from one thread.
 
 </div>
 
-https://github.com/user-attachments/assets/4fa4d333-4caf-472b-8f74-b7c347f51a5c
+https://github.com/user-attachments/assets/4968a266-0967-4f97-834c-fe894e5726a0
 
 ## How it works
 
