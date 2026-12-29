@@ -28,7 +28,7 @@ user knows or answered is not new. Everything new is one of these:
   - Broke: something people use is down, a release or merge went wrong, a flight
     is stuck, or security, money or lost work is involved.
   - Ready to try: something the user was waiting to test or look at.
-  - Live: a release or change reached the people who use it.
+  - Live: a change reached the people who use it.
   - Review: a teammate's pull request waits for the user's approval.
 - **Later**: other questions, and results such as merged or rejected.
   They wait in `seen.json` until the user asks the tower.
@@ -53,9 +53,9 @@ no receipt.
 ## Save and send
 
 1. **Tower**, only for **Now**: one `t3_thread_send`, mode `queue`: "Radar,
-   automatic, not from the user. Now:", then a line per thing: urgent, broke,
-   ready to try, live or review, the flight, what it is, the recommendation, the
-   links. Pass a review on whole. End with "Relay nothing until the user answers."
+   automatic, not from the user. Now:", then a review whole, and a line per
+   other thing: its kind, the flight, what it is, the recommendation, the links.
+   End with "Relay nothing until the user answers."
 2. **Alert**, only for a new urgent item, and only if
    `~/.local/share/blip/README.md` exists: send all open items as it says. No
    secrets, codes or passwords.
