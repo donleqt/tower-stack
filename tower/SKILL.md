@@ -60,6 +60,9 @@ it couldn't reach Radar.
   it from `~/.t3/handoff/tower/seen.json` and send the items left, with
   `"alert": false`.
   Reply with what went where.
+- **Remember**: save each standing limit or "no" from the user in
+  `~/.t3/handoff/tower/limits.md`, and drop it when it's used up. Read the file, if
+  it exists, when this skill loads: the chat may have been cleared.
 - **Report**: speak up unasked only when something needs the user now, broke, is
   ready to try or went live. No progress, no receipts. The rest waits until the user
   asks.
