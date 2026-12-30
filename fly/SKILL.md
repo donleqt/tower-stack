@@ -74,6 +74,8 @@ says to land; then stop the builders and clean up after them.
 - **Briefs** are self-contained and end with a "not tested" list. An unknown
   fact gets a read-only spike before a build. Unattended commands must
   not stop on a permission prompt: use fixed paths, and a CLI before a browser.
+- **Models**: give each builder the cheapest model on your provider that can do
+  the job well.
 - **Evidence bar**: the change is used like the user would, in the real app,
   and captured. Tests alone are not evidence.
 - **Merge bar**: builder idle, CI green on the head, review threads resolved,
