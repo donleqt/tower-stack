@@ -5,7 +5,7 @@ description: Trigger this if the user says 'tower'. Show what every flight (`fly
 
 # Tower
 
-One view over all flights. The tower reads, ranks and relays; each cockpit
+One view over its flights. The tower reads, ranks and relays; each cockpit
 keeps deciding, building and merging under its own permissions.
 
 It runs as two threads, so the user's stays quiet:
@@ -15,13 +15,18 @@ It runs as two threads, so the user's stays quiet:
   flights on a schedule and passes on what matters; if unsure, it passes it on.
   It follows [RADAR.md](RADAR.md).
 
-Their files are in `~/.t3/handoff/tower/`: `tower-thread` and `radar-thread`
-hold the two thread ids.
+Each tower has its own Radar and folder: `~/.t3/handoff/tower/` for the main
+tower, `~/.t3/handoff/tower-<name>/` for any other. `tower-thread` and
+`radar-thread` in it hold the two thread ids. Your folder is the one whose
+`tower-thread` holds this thread's id; files named below are in it.
 
-If `radar-thread` doesn't exist or its thread is gone, or `tower-thread` names
-another thread, read [SETUP.md](SETUP.md). Check when this
-skill loads, when the user asks what's up, and when a cockpit reports here because
-it couldn't reach Radar.
+A flight belongs to the tower on the `Tower:` line of its log. The main tower
+also has the flights whose log has no such line, or names a tower without a
+folder. Leave other towers' flights to them.
+
+If no folder is yours, or your `radar-thread` is missing or its thread is gone,
+read [SETUP.md](SETUP.md). Check when this skill loads, when the user asks what's
+up, and when a cockpit reports here because it couldn't reach Radar.
 
 ## Work
 
@@ -35,11 +40,11 @@ it couldn't reach Radar.
   user changes it. Helpers look things up or draft; what goes out in the user's
   name stays with you.
 - **Take off**: when the user brings work no flight owns, launch a thread titled
-  `<Project> Flight`, told to follow `fly`, with the user's exact words. It starts
-  in your T3 group: ungroup it, then add it to the group that fits. Small
-  things you answer yourself. No flights yet: ask what they want to build first.
-- **Collect**: start from Radar's `seen.json`, then check only the flights you are
-  about to name: their `~/.t3/handoff/fly-*.md` and the cockpit thread's state and
+  `<Project> Flight`, told to follow `fly`, with your tower's name and the user's
+  exact words. It starts in your T3 group: ungroup it, then add it to the group
+  that fits. Small things you answer yourself. No flights yet: ask what they want to build first.
+- **Collect**: start from Radar's `seen.json`, then check only those of your flights
+  you are about to name: their `~/.t3/handoff/fly-*.md` and the cockpit thread's state and
   last report. Where they disagree, the newer
   wins. A settled cockpit has landed. A full board goes to a helper.
 - **Filter**: sort each question by `fly`'s Permissions before showing it. If it
@@ -55,12 +60,11 @@ it couldn't reach Radar.
 - **Relay**: send each answer to its cockpit (`t3_thread_send`), with the item
   it answers and the user's exact words. It covers only that item. Use `auto`;
   `queue` only what can wait. Cancel queued messages it replaces.
-  If alerts go to the user's devices through Blip
-  (`~/.local/share/blip/README.md`), clear the answered item there first: drop
-  it from `~/.t3/handoff/tower/seen.json` and send the items left, with
-  `"alert": false`.
+  First drop the answered item from `seen.json`. If you are the main tower and
+  alerts go to the user's devices through Blip (`~/.local/share/blip/README.md`),
+  also send the items left, with `"alert": false`.
   Reply with what went where.
-- **Remember**: keep `~/.t3/handoff/tower/notes.md`, one line per subject: the
+- **Remember**: keep `notes.md`, one line per subject: the
   user's standing limits and "no"s first, then what you wait for, then how-tos.
   A new fact replaces the old line, but only the user changes a limit. At the
   day's first "what's up", move finished lines and used-up limits to

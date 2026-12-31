@@ -19,9 +19,11 @@ says to land; then stop the builders and clean up after them.
   your memory across the many compactions of a long project;
   keep it good enough to resume from alone. Show the user its state as an
   HTML board rendered in the thread (`html_render`), readable at a glance,
-  never the file. Keep a header on top for the `tower` skill: cockpit thread
-  id, repos, state, **Your call** and **Needs you**, if any, with your
+  never the file. Keep a header on top for the `tower` skill: `Tower: <name>`,
+  unless it is the main tower; cockpit thread id, repos, state, **Your call** and **Needs you**, if any, with your
   recommendations.
+- **Tower**: the one that launched you. If the user started you and there are
+  several (`~/.t3/handoff/tower*/tower-thread`), ask which.
 - **Permissions**: ask once what you may do alone and log it. Sort every other
   step, waiting and checking included, by who can do it:
   - **You, now**: it is safe, meaning cheap to undo, private, and no loss of
@@ -81,10 +83,12 @@ says to land; then stop the builders and clean up after them.
   and you opened that evidence yourself. Architecture changes get a closer
   look, and the user hears what shifted.
 - **Reports**: outcome first, then the user's next steps, one recommendation per
-  choice, and what nobody tested. If a tower runs, also tell Radar the moment
+  choice, and what nobody tested. If a tower runs, also tell its Radar the moment
   something ships, fails, is ready to try or gets stuck on the user:
-  `t3_thread_send`, `queue`, to the id in `~/.t3/handoff/tower/radar-thread`, read
-  at each send, starting "Report for Radar, see RADAR.md in the tower skill". If
+  `t3_thread_send`, `queue`, to the id in `radar-thread` in your tower's folder,
+  read at each send, starting "Report for Radar, see RADAR.md in the tower skill.
+  Folder: <path>". The folder is `~/.t3/handoff/tower-<name>/`, or
+  `~/.t3/handoff/tower/` for the main tower or if yours has none. If
   that fails, use the id in `tower-thread` beside it. Starts, progress and
   receipts stay in the log.
 - **Next**: when the runway is clear, propose what to build next, ranked by
