@@ -1,10 +1,10 @@
 {
-  "claim": "Every order state has its own label",
+  "claim": "Every issue status has its own icon",
   "size": [768, 500],
   "shots": {
-    "late": { "label": "Past its date", "crop": "main ul" },
-    "way": { "label": "Sent", "crop": "main ul" },
-    "done": { "label": "Arrived", "crop": "main ul" },
-    "empty": { "label": "No orders", "crop": "main ul" }
+    "doing": { "label": "Being built", "crop": "main ul" },
+    "review": { "label": "Being checked", "crop": "main ul" },
+    "done": { "label": "Finished", "crop": "main ul" },
+    "empty": { "label": "No issues", "crop": "main ul" }
   }
 }

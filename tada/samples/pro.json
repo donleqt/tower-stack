@@ -1,9 +1,9 @@
 {
-  "claim": "Late orders come first",
-  "size": [390, 700],
+  "claim": "Urgent issues come first",
+  "size": [390, 440],
   "look": "pro",
   "shots": {
-    "before": { "crop": "main ul", "notes": [{ "at": "li >> Assam", "text": "Late, yet at the bottom" }] },
-    "after": { "crop": "main ul", "notes": [{ "at": "li >> Assam", "text": "Now on top" }] }
+    "before": { "crop": "body", "notes": [{ "at": "li .tag", "text": "Urgent, yet last" }] },
+    "after": { "crop": "body", "notes": [{ "at": "li .tag", "text": "Now on top" }] }
   }
 }

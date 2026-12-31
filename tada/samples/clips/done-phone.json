@@ -1,0 +1,15 @@
+{
+  "claim": "A finished issue now moves to the Done list",
+  "size": [390, 440, 3],
+  "shots": {
+    "before": {
+      "page": "done-before",
+      "steps": [{ "press": "#doing li:first-child button", "say": { "text": "When you press Mark done…" }, "then": { "at": "#doing b >> Sign in", "text": "It stays in the list" } }]
+    },
+    "after": {
+      "page": "done-after",
+      "slow": 6,
+      "steps": [{ "press": "#doing li:first-child button", "say": { "at": "#doing b >> Sign in", "text": "Now it leaves" }, "then": { "at": "#finished b >> Sign in", "text": "It lands here" } }]
+    }
+  }
+}

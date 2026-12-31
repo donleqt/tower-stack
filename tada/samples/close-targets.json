@@ -1,7 +1,7 @@
 {
-  "claim": "The total no longer counts the tins twice",
+  "claim": "The total no longer counts the seats twice",
   "size": [768, 500],
   "shots": {
-    "close": { "crop": ".grid", "notes": [{ "at": "#tins", "text": "As ordered" }, { "at": "#price", "text": "For all 12 tins" }, { "at": "#total", "text": "Same as the price" }] }
+    "close": { "crop": ".grid", "notes": [{ "at": "#seats", "text": "As booked" }, { "at": "#price", "text": "For all 12 seats" }, { "at": "#total", "text": "Same as the price" }] }
   }
 }

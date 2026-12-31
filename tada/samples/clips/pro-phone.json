@@ -1,16 +1,16 @@
 {
   "look": "pro",
-  "claim": "A packed order now moves to the boat list",
+  "claim": "A finished issue now moves to the Done list",
   "size": [390, 440, 3],
   "shots": {
     "before": {
-      "page": "ship-before",
-      "steps": [{ "press": "#pack li:first-child button", "say": { "text": "When you press Packed…" }, "then": { "at": "#pack b >> Oolong", "text": "It stays in the list" } }]
+      "page": "done-before",
+      "steps": [{ "press": "#doing li:first-child button", "say": { "text": "When you press Mark done…" }, "then": { "at": "#doing b >> Sign in", "text": "It stays in the list" } }]
     },
     "after": {
-      "page": "ship-after",
+      "page": "done-after",
       "slow": 6,
-      "steps": [{ "press": "#pack li:first-child button", "say": { "at": "#pack b >> Oolong", "text": "Now it leaves" }, "then": { "at": "#boat b >> Oolong", "text": "It waits here" } }]
+      "steps": [{ "press": "#doing li:first-child button", "say": { "at": "#doing b >> Sign in", "text": "Now it leaves" }, "then": { "at": "#finished b >> Sign in", "text": "It lands here" } }]
     }
   }
 }

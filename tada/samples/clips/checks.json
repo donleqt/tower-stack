@@ -4,11 +4,11 @@
   "shots": {
     "script": { "page": "drift", "slow": 4, "fails": "moves by script", "steps": [{ "press": "button", "then": { "at": "button", "text": "Over here" } }] },
     "script-ok": { "page": "drift", "says": "moved for 0\\.[34]", "steps": [{ "press": "button", "then": { "at": "button", "text": "Over here" } }] },
-    "squeezed": { "page": "ship-after", "late": true, "fails": "does not look like the page", "steps": [{ "press": "#pack li:first-child button", "then": { "at": "#boat b >> Oolong", "text": "Here" } }] },
-    "still": { "page": "ship-after", "says": "nothing moved", "steps": [{ "press": "h2 >> To pack", "then": { "at": "h2 >> To pack", "text": "Nothing" } }] },
-    "twice": { "page": "ship-after", "fails": "3 matches", "steps": [{ "press": "#pack button", "then": { "at": "h2 >> To pack", "text": "Nothing" } }] },
+    "squeezed": { "page": "done-after", "late": true, "fails": "does not look like the page", "steps": [{ "press": "#doing li:first-child button", "then": { "at": "#finished b >> Sign in", "text": "Here" } }] },
+    "still": { "page": "done-after", "says": "nothing moved", "steps": [{ "press": "h2 >> In progress", "then": { "at": "h2 >> In progress", "text": "Nothing" } }] },
+    "twice": { "page": "done-after", "fails": "3 matches", "steps": [{ "press": "#doing button", "then": { "at": "h2 >> In progress", "text": "Nothing" } }] },
     "pulse": { "page": "pulse", "fails": "already moving", "steps": [{ "press": "button", "then": { "at": "button", "text": "Here" } }] },
     "slow-answer": { "page": "slow-answer", "says": "moved for", "steps": [{ "press": "button", "then": { "at": "button", "text": "Saved" } }] },
-    "gone": { "page": "ship-after", "fails": "did not show in", "steps": [{ "press": "#pack li:first-child button", "then": { "at": "#pack b >> Oolong", "text": "Still here" } }] }
+    "gone": { "page": "done-after", "fails": "did not show in", "steps": [{ "press": "#doing li:first-child button", "then": { "at": "#doing b >> Sign in", "text": "Still here" } }] }
   }
 }

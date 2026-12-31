@@ -1,5 +1,5 @@
 {
-  "claim": "The delivery card shows the time slot",
+  "claim": "The release card shows the day and time",
   "size": [768, 700],
   "shots": { "long": { "crop": "main section", "notes": [{ "at": "#slot", "text": "Day and time" }] } }
 }

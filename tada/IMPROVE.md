@@ -35,7 +35,7 @@ requests and let the user correct it.
 `samples/*.json`, and three fixed changes on `samples/demo.html`: `#before` to
 `#after`, `#tight` to `#roomy`, `#icon-before` to `#icon-after`. Tell it what each
 change is, not what to mark or how many pictures. For clips: without `samples/clips`,
-`#ship-before` to `#ship-after`, and say that a clip is wanted. Try the next model up
+`#done-before` to `#done-after`, and say that a clip is wanted. Try the next model up
 only where it fails. A fresh reader says what changed in each picture, and you check
 that every note is true.
 

@@ -1,9 +1,9 @@
 {
-  "claim": "Late orders come first",
-  "size": [390, 700],
+  "claim": "Urgent issues come first",
+  "size": [390, 440],
   "look": "clean",
   "shots": {
-    "before": { "crop": "main ul" },
-    "after": { "crop": "main ul" }
+    "before": { "crop": "body" },
+    "after": { "crop": "body" }
   }
 }

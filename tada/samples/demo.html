@@ -1,41 +1,48 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Harbour Tea</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Mobile app</title>
 <style>
-*{box-sizing:border-box;margin:0;border:0 solid}body{font:15px/1.5 system-ui,sans-serif;color:#1f2933;background:#f4f5f6}
-main{max-width:760px;margin:auto;padding:20px}h2{font-size:18px;margin:0 0 12px}
-.card,li{background:#fff;border:1px solid #e1e4e8;border-radius:10px;padding:14px 16px}
-ul{list-style:none;padding:0;display:grid;gap:10px}li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-li small{color:#66707c;flex-basis:100%}li b{font-weight:600}.go{margin-left:auto;color:#66707c}
-.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e6f4ea;color:#1b6b34}.late{background:#fdecea;color:#a3261b}.done{background:#eceff2;color:#4a5561}
-.tools{display:flex;gap:6px;align-items:center}.tools button{width:30px;height:30px;border:0;border-radius:6px;background:none;font-size:15px;color:#3b4754}.tools .on{background:#ffe9a8}
-.grid{display:grid;grid-template-columns:90px 1fr;gap:5px 12px;font-size:14px;width:380px}
-footer{position:fixed;inset:0;background:#1f2933cc}
-.dot{width:12px;height:12px;border-radius:9px;background:#1b6b34}
-.dark{background:#14181d;color:#e8ebee}.dark .card{background:#1d232a;border-color:#303842}.dark .tag{background:#15402a;color:#9be3b4}
-.bar{height:8px;border-radius:9px;background:#303842;margin-top:10px}.bar i{display:block;height:100%;border-radius:9px;background:#f2a65a}
-.app{padding-top:48px}.app h2{font-size:15px;margin:0 0 8px}.app ul{gap:8px;margin-bottom:18px}
-.top{position:fixed;inset:0 0 auto;height:52px;padding:0 20px;display:flex;gap:4px;align-items:center;font-size:14px;color:#c3d3ca;background:#20342b}.top b{margin-right:auto;font-size:16px;color:#fff}.top a{padding:5px 11px;border-radius:7px}.top .on{color:#fff;background:#3a5749}
-.app li{display:grid;grid-template-columns:1fr auto auto;gap:0 12px;padding:9px 14px;box-shadow:0 1px 2px #1f29330d}.app li small{grid-area:2/1;font-size:13px}.app li>:not(b,small){grid-row:1/3}.app li button{grid-column:2/4}
-.app .tag{background:#e1e9fd;color:#2546a8}.app .late{background:#fde1df;color:#a02219}.app .done{background:#dcf5e6;color:#14663d}
-.app button{padding:7px 14px;border-radius:8px;background:#1f6f4a;color:#fff;font:600 14px system-ui}.app .plain{background:#fff;color:#1f2933;border:1px solid #cfd5dd}
-.panel{position:fixed;inset:52px 0 0 auto;width:300px;padding:20px;background:#fff;border-left:1px solid #e1e4e8;box-shadow:-8px 0 24px #1f293314;display:flex;flex-direction:column;gap:12px;transform:translateX(100%);visibility:hidden;transition:transform .35s,visibility .35s}.panel.on{transform:none;visibility:visible}
-.panel h2{font-size:18px;margin:0}.panel p{display:flex;justify-content:space-between;font-size:14px;color:#66707c}.panel label{margin-top:8px;font-size:13px;color:#66707c}#day{font-size:20px;font-weight:600;color:#1f2933}.panel button:last-child{margin-top:auto}
+*{box-sizing:border-box;margin:0;border:0 solid}body{font:14px/20px Inter,system-ui,sans-serif;color:#23252a;background:#fff;-webkit-font-smoothing:antialiased}
+main{max-width:768px;margin:auto;padding:20px}h2{font-size:16px;font-weight:600;margin:0 0 10px}svg{display:block;flex:none}b{font-weight:500}
+.card{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:14px 16px}
+ul{list-style:none;padding:0}li{display:flex;align-items:center;gap:10px;height:60px;padding:0 18px;background:#fff;border-bottom:1px solid #f4f4f5}li:last-child{border:0}li b{white-space:nowrap}
+small{font-size:12.5px;color:#7c818a;white-space:nowrap;font-variant-numeric:tabular-nums}li small{width:58px;flex:none}
+.right{margin-left:auto;display:flex;align-items:center;gap:14px}.who{width:20px;border-radius:99px;background:#2f8f83;color:#fff;font:600 9px/20px system-ui;text-align:center}.ST{background:#c2528b}
+.tag{font-size:12px;line-height:18px;font-weight:500;padding:1px 9px;border-radius:99px;border:1px solid #e4e4e7;color:#6b6f76}.tag:before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#f2682c;margin-right:5px}
+button{padding:4px 11px;border-radius:7px;background:#23252a;color:#fff;font:500 13px/20px system-ui}.plain{background:#fff;color:#23252a;border:1px solid #e4e4e7}
+.tools{display:flex;gap:6px;align-items:center}.tools b{margin-right:auto}.tools button{padding:7px;background:none;color:#7c818a}.tools .on{background:#ffeab0;color:#8a5a00}.tools .on path{fill:currentColor}
+.grid{display:grid;grid-template-columns:90px 1fr;gap:5px 12px;width:380px}
+footer{position:fixed;inset:0;background:#23252acc}
+.dot{width:12px;height:12px;border-radius:9px;background:#2c8a3c}
+.dark{background:#101113;color:#e6e7ea}.dark .card{background:#191a1d;border-color:#2e3035}.dark .tag{background:#15402a;border-color:#15402a;color:#9be3b4}.dark .tag:before{background:#4cb782}
+.bar{height:8px;border-radius:9px;background:#2e3035;margin-top:10px}.bar i{display:block;height:100%;border-radius:9px;background:#f2a65a}
+.app{margin:-20px}.top{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border-bottom:1px solid #ececee;font-weight:500}.top em{font-style:normal;color:#8a8f98}.top:before{content:"M";width:22px;border-radius:6px;background:#e2734b;color:#fff;font:600 11px/22px system-ui;text-align:center}
+nav{display:flex;gap:6px;padding:10px 18px;font-size:12.5px;font-weight:500;color:#6b6f76}nav a{border:1px solid #e4e4e7;border-radius:99px;padding:2px 11px}nav .on{background:#f2f2f4;color:#23252a}
+.app h2{display:flex;align-items:center;gap:9px;height:38px;margin:0;padding:0 18px;background:#f7f7f8;font-size:13px;font-weight:500}.app h2 span{color:#7c818a;font-weight:400}
+.panel{position:fixed;inset:0 0 0 auto;width:300px;padding:20px;background:#fff;border-left:1px solid #e4e4e7;box-shadow:-8px 0 24px #23252a14;display:flex;flex-direction:column;gap:12px;transform:translateX(100%);visibility:hidden;transition:transform .35s,visibility .35s}.panel.on{transform:none;visibility:visible}
+.app .panel h2{height:auto;padding:0;background:none;font-size:16px;font-weight:600}.panel p{display:flex;justify-content:space-between;color:#6b6f76}.panel label{margin-top:8px;font-size:13px;color:#6b6f76}#day{font-size:20px;font-weight:600;color:#23252a}.panel button:last-child{margin-top:auto}
 </style><main></main>
 <script>
-const orders = [["Oolong, 40 tins", "Delivered 2 March", "Delivered", "done"], ["Sencha, 12 tins", "Due 9 March", "On the way", ""], ["Assam, 25 tins", "Due 4 March", "Late", "late"]];
-const rows = (list) => `<ul>${list.map(([name, when, tag, cls]) => `<li><b>${name}</b><span class="tag ${cls}">${tag}</span><span class="go">›</span><small>${when}</small></li>`).join("")}</ul>`;
-const tools = (on) => `<div class="card tools"><b>Sencha</b><span style="flex:1"></span><button>✎</button><button id="pin" class="${on}">★</button><button>⌫</button></div>`;
-const app = (top, body) => `<div class="app"><header class="top"><b>Harbour Tea</b>${top}</header>${body}</div>`;
-const pack = [["Oolong, 40 tins", "Quay Street Café"], ["Sencha, 12 tins", "Linden Bakery"], ["Assam, 25 tins", "The Reading Room"]];
-const ship = app("<span>6 March</span>", `<h2>To pack</h2><ul id="pack">${pack.map(([name, shop]) => `<li><b>${name}</b><small>${shop}</small><button data-act="ship">Packed</button></li>`).join("")}</ul><h2>Ready for the boat</h2><ul id="boat"><li><b>Earl Grey, 8 tins</b><small>Hotel Meridian</small></li></ul>`);
-const deliveries = [["Assam, 25 tins", "Due 4 March, The Reading Room", "Late", "late"], ["Oolong, 40 tins", "Due 6 March, Quay Street Café", "Delivered", "done"], ["Sencha, 12 tins", "Due 9 March, Linden Bakery", "On the way", ""], ["Earl Grey, 8 tins", "Due 9 March, Hotel Meridian", "On the way", ""], ["Darjeeling, 18 tins", "Due 10 March, Mill Lane Deli", "On the way", ""]];
+const bars = (n) => `<svg class="bars${n}" width="16" height="16">${[0, 1, 2].map((i) => `<rect x="${1.5 + 5 * i}" y="${9 - 3 * i}" width="3" height="${5 + 3 * i}" rx="1" fill="#6b6f76" opacity="${i < n ? 1 : 0.3}"/>`).join("")}</svg>`;
+const urgent = `<svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="4" fill="#f2682c"/><path d="M8 4.3v4.4M8 11.4v.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+const ring = (color, part) => `<svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="${color}" stroke-width="1.6"/><circle cx="8" cy="8" r="2" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="${12.57 * part} 20" transform="rotate(-90 8 8)"/></svg>`;
+const doing = ring("#f0b429", 0.5);
+const done = `<svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2c8a3c"/><path d="M5 8.2l2.1 2.1L11 6.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const issues = [["MOB-218", "Remember the last filter", bars(1), "JK", "12 March"], ["MOB-209", "Photos load twice on 4G", bars(3), "JK", "18 March"], ["MOB-203", "Sign in fails", urgent, "ST", "4 March"]];
+const rows = (list, dates) => `<ul>${list.map(([id, name, mark, who, day]) => `<li>${mark}<small>${id}</small><b>${name}</b>${mark === urgent ? `<span class="tag">Urgent</span>` : ""}<span class="right">${dates ? `<span class="due">${day}</span>` : ""}<i class="who ${who}" style="font-style:normal">${who}</i></span></li>`).join("")}</ul>`;
+const icon = (d) => `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const tools = (on) => `<div class="card tools"><b>Sign in fails</b><button>${icon("M2.5 13.5l.7-3L10.7 3a1.6 1.6 0 0 1 2.3 2.3l-7.5 7.5z")}</button><button id="pin" class="${on}">${icon("M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z")}</button><button>${icon("M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9")}</button></div>`;
+const app = (body) => `<div class="app"><header class="top">Mobile app<em>›</em>Issues</header>${body}</div>`;
+const home = (list, dates) => app(`<nav><a class="on">Active</a><a>Backlog</a><a>All</a></nav><h2>${doing}In progress<span>${list.length}</span></h2>${rows(list, dates)}`);
+const finish = app(`<h2>${doing}In progress</h2><ul id="doing">${[["MOB-203", "Sign in fails"], ["MOB-209", "Photos load twice"], ["MOB-218", "Remember filters"]].map(([id, name]) => `<li>${doing}<small>${id}</small><b>${name}</b><button class="right" data-act="finish">Mark done</button></li>`).join("")}</ul><h2>${done}Done</h2><ul id="finished"><li>${done}<small>MOB-196</small><b>Dark mode flickers</b></li></ul>`);
+const status = (mark, id, name, text) => `<ul style="width:340px"><li>${mark}<small>${id}</small><b>${name}</b><small class="right" style="width:auto">${text}</small></li></ul>`;
 // What a press does on the pages for clips.
 const acts = {
-  ship(button) {
+  finish(button) {
     const row = button.closest("li");
-    if (location.hash === "#ship-before") return (button.textContent = "Packed ✓");
+    if (location.hash === "#done-before") return (button.textContent = "Done ✓");
     const from = row.getBoundingClientRect();
     button.remove();
-    document.querySelector("#boat").append(row);
+    row.querySelector("svg").outerHTML = done;
+    document.querySelector("#finished").append(row);
     const to = row.getBoundingClientRect();
     row.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: "none" }], { duration: 300, easing: "ease-in-out" });
   },
@@ -49,12 +56,10 @@ const acts = {
     request.addEventListener("loadend", () => (button.textContent = "Saved"));
     request.send();
   },
-  later: () => (document.querySelector("#day").textContent = "11 March"),
+  later: () => (document.querySelector("#day").textContent = "25 March"),
   save() {
     document.querySelector(".panel").classList.remove("on");
-    const row = document.querySelector("li");
-    row.querySelector("small").textContent = `Due ${document.querySelector("#day").textContent}, The Reading Room`;
-    Object.assign(row.querySelector(".tag"), { textContent: "Planned", className: "tag" });
+    document.querySelector(".due").textContent = document.querySelector("#day").textContent;
   },
 };
 document.addEventListener("click", ({ target }) => {
@@ -65,35 +70,35 @@ XMLHttpRequest.prototype.send = function () { // a slow server
   setTimeout(() => this.dispatchEvent(new ProgressEvent("loadend")), 2000);
 };
 const pages = {
-  before: rows(orders),
-  after: rows([orders[2], orders[1], orders[0]]),
+  before: home(issues),
+  after: home([issues[2], issues[1], issues[0]]),
   "icon-before": tools(""),
   "icon-after": tools("on"),
-  long: `${"<p style='height:120px'>Tasting note</p>".repeat(30)}<section class="card"><h2>Delivery</h2><p id="slot">Tuesday, 9:00 to 11:00</p><p>Harbour Street 12</p></section>${"<p style='height:120px'>Tasting note</p>".repeat(8)}`,
-  close: `<div class="card grid"><span>Tins</span><span id="tins">12</span><span>Price</span><span id="price">€ 96.00</span><span>Total</span><span id="total">€ 96.00</span></div>`,
-  ...Object.fromEntries(orders.map((o) => [o[3] || "way", rows([o]).replace("<ul>", '<ul style="width:340px">')])),
-  empty: `<ul style="width:340px"><li>No orders yet</li></ul>`,
-  dark: `<div class="card"><h2>Stock <span class="tag">Healthy</span></h2><p>Sencha, 64 tins left</p><div class="bar"><i style="width:64%"></i></div></div>`,
-  clipped: `<div class="card" style="height:60px;overflow:auto"><p style="height:50px">Oolong</p><p id="hidden">Sencha</p></div>`,
+  long: `${"<p style='height:120px'>Release note</p>".repeat(30)}<section class="card" style="margin-bottom:24px"><h2>Next release</h2><p id="slot">Tuesday 10 March, 9:00</p><p>To both app stores</p></section>${"<p style='height:120px'>Release note</p>".repeat(8)}`,
+  close: `<div class="card grid"><span>Seats</span><span id="seats">12</span><span>Price</span><span id="price">€ 96.00</span><span>Total</span><span id="total">€ 96.00</span></div>`,
+  doing: status(doing, "MOB-203", "Sign in fails", "In progress"),
+  review: status(ring("#2c8a3c", 0.75), "MOB-209", "Photos load twice", "In review"),
+  done: status(done, "MOB-196", "Dark mode flickers", "Done"),
+  empty: `<ul style="width:340px"><li>No issues yet</li></ul>`,
+  dark: `<div class="card"><h2>Sprint 12 <span class="tag">On track</span></h2><p>16 of 25 issues done</p><div class="bar"><i style="width:64%"></i></div></div>`,
+  clipped: `<div class="card" style="height:60px;overflow:auto"><p style="height:50px">Sign in</p><p id="hidden">Photos</p></div>`,
   ...Object.fromEntries([["tight", 12, 4, 12], ["roomy", 28, 10, 24]].map(([name, gap, tiny, pad]) => [
     name,
-    `<div id="form" style="display:grid;gap:${gap}px;width:440px">${[["Oolong", "Delivered to the shop"], ["Sencha", "Waits for the boat"]].map(([tea, text]) => `<div class="card" id="${tea}" style="padding:${pad}px;display:flex;gap:${tiny}px;align-items:center"><i class="dot"></i><b>${tea}</b><span class="go">${text}</span></div>`).join("")}</div>`,
+    `<div id="form" style="display:grid;gap:${gap}px;width:440px">${[["signin", "Sign in fails", "Due 4 March"], ["photos", "Photos load twice", "Due 18 March"]].map(([id, name, text]) => `<div class="card" id="${id}" style="padding:${pad}px;display:flex;gap:${tiny}px;align-items:center"><i class="dot"></i><b>${name}</b><small style="margin-left:auto">${text}</small></div>`).join("")}</div>`,
   ])),
-  odd: `<div style="display:flex;gap:16px"><span id="cut" style="width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">A long name of a tea</span><button id="ghost" style="border:1px solid transparent;padding:0 16px;background:none">Edit</button></div>
+  odd: `<div style="display:flex;gap:16px"><span id="cut" style="width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">A long name of an issue</span><button id="ghost" style="border:1px solid transparent;padding:0 16px;background:none">Edit</button></div>
     <div id="line" style="margin:16px 0"><p>Text</p><hr style="height:1px;margin-top:9px;background:#999"></div>
     <div id="block"><div style="display:contents"><div class="card">Field</div></div><p style="height:20px"></p></div><p id="next" style="margin-top:16px">Next</p>`,
-  toast: `<div class="card" style="height:300px">Order 12</div><p style="position:fixed;left:200px;top:150px;background:rgb(255, 0, 0);pointer-events:none">Saved</p>`,
-  nested: `<div class="card"><div class="card">Order 12</div></div>`,
-  "ship-before": ship,
-  "ship-after": ship,
-  drift: `<div class="app"><button data-act="drift">Push off</button></div>`,
-  "slow-answer": `<div class="app"><button data-act="ask">Save</button></div>`,
+  toast: `<div class="card" style="height:300px">Issue 12</div><p style="position:fixed;left:200px;top:150px;background:rgb(255, 0, 0);pointer-events:none">Saved</p>`,
+  nested: `<div class="card"><div class="card">Issue 12</div></div>`,
+  "done-before": finish,
+  "done-after": finish,
+  drift: `<button data-act="drift">Slide</button>`,
+  "slow-answer": `<button data-act="ask">Save</button>`,
   pulse: `<style>@keyframes pulse{50%{transform:scale(.5)}}</style><div class="card" style="height:120px;animation:pulse 1s infinite"></div><button>Save</button>`,
-  visit: app(
-    `<a>Orders</a><a class="on">Deliveries</a><a>Stock</a>`,
-    `<h2>Deliveries</h2>${rows(deliveries)}<aside class="panel"><h2>Assam, 25 tins</h2><p>Customer<span>The Reading Room</span></p><p>Total<span>€ 187.00</span></p><label>Delivery day</label><p id="day">4 March</p><button class="plain" data-act="later">Move to 11 March</button><button data-act="save">Save</button></aside>`,
-  ),
-  covered: `<div class="card" id="under">Order 12</div><footer></footer>`,
+  visit: home([issues[2], issues[0], issues[1], ["MOB-221", "Search forgets accents", bars(2), "ST", "20 March"], ["MOB-224", "Badge count is off by one", bars(1), "JK", "21 March"]], true)
+    .replace(/<\/div>$/, `<aside class="panel"><h2>Sign in fails</h2><p>Issue<span>MOB-203</span></p><p>Priority<span>Urgent</span></p><label>Due date</label><p id="day">4 March</p><button class="plain" data-act="later">Move to 25 March</button><button data-act="save">Save</button></aside></div>`),
+  covered: `<div class="card" id="under">Issue 12</div><footer></footer>`,
 };
 const show = () => {
   document.querySelector("main").innerHTML = pages[location.hash.slice(1)];

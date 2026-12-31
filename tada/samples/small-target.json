@@ -1,5 +1,5 @@
 {
-  "claim": "A pinned tea stands out",
+  "claim": "A pinned issue stands out",
   "size": [390, 500],
   "shots": {
     "before": { "page": "icon-before", "crop": ".tools", "notes": [{ "at": "#pin", "text": "Pinned, looks like the rest" }] },

@@ -1,13 +1,13 @@
 {
-  "claim": "A delivery can be moved to another day",
+  "claim": "An issue can be moved to another day",
   "size": [768, 460, 2],
   "shots": {
     "after": {
       "page": "visit",
       "steps": [
-        { "press": "li >> Assam", "say": { "at": "li b >> Assam", "text": "Press a delivery…" }, "then": { "at": "#day", "text": "Its day opens here" } },
+        { "press": "li >> Sign in", "say": { "at": "li b >> Sign in", "text": "Press an issue…" }, "then": { "at": "#day", "text": "Its day opens here" } },
         { "press": ".panel button >> Move", "then": { "at": "#day", "text": "The new day" } },
-        { "press": ".panel button >> Save", "then": { "at": "li small >> 11 March", "text": "The list shows it too" } }
+        { "press": ".panel button >> Save", "then": { "at": "li .due >> 25 March", "text": "The list shows it too" } }
       ]
     }
   }

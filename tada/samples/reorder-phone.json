@@ -1,8 +1,8 @@
 {
-  "claim": "Late orders come first",
+  "claim": "Urgent issues come first",
   "size": [390, 700],
   "shots": {
-    "before": { "crop": "main ul", "notes": [{ "n": 1, "at": "li >> Assam", "text": "Late, yet at the bottom" }, { "n": 2, "at": "li >> Oolong", "text": "Delivered, yet on top" }] },
-    "after": { "crop": "main ul", "notes": [{ "n": 1, "at": "li >> Assam", "text": "Now on top" }, { "n": 2, "at": "li >> Oolong", "text": "Now last" }] }
+    "before": { "crop": ".app", "notes": [{ "n": 1, "at": "li .tag", "text": "Urgent, yet last" }, { "n": 2, "at": "li .bars1", "text": "Low, yet first" }] },
+    "after": { "crop": ".app", "notes": [{ "n": 1, "at": "li .tag", "text": "Now on top" }, { "n": 2, "at": "li .bars1", "text": "Now last" }] }
   }
 }

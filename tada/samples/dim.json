@@ -1,8 +1,8 @@
 {
-  "claim": "The delivery slot and the stock level show at once",
+  "claim": "The release day and the progress show at once",
   "size": [768, 700],
   "shots": {
-    "slot": { "page": "long", "crop": "main section", "dim": true, "notes": [{ "at": "#slot", "text": "Day and time" }] },
-    "stock": { "page": "dark", "crop": ".card", "dim": true, "notes": [{ "at": ".tag", "text": "Healthy" }] }
+    "release": { "page": "long", "crop": "main section", "dim": true, "notes": [{ "at": "#slot", "text": "Day and time" }] },
+    "progress": { "page": "dark", "crop": ".card", "dim": true, "notes": [{ "at": ".tag", "text": "On track" }] }
   }
 }
