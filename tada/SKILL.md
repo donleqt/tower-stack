@@ -66,6 +66,8 @@ claim. Keep the 1 to 3 that carry the pull request, and try, open or check nothi
    - Shots are drawn in order. `label` names one when its key is not enough; a
      shot named `before` is drawn quiet. A grid
      needs no notes: each label answers the claim.
+   - `"look": "pro"` at the top of the spec draws pictures and clips in a sober business
+     style. Only when the user asks for it.
    - A note talks only about what it marks, and adds something the picture doesn't say.
      Only on a dimmed shot may `text` be left out.
    - `"gaps"` on a shot measures instead of notes: `{ "from": "#a", "to": "#b" }`

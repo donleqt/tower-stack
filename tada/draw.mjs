@@ -5,7 +5,7 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { openBrowser, steady } from "./browser.mjs";
 import { readInk } from "./ink.mjs";
-import lookOf, { fonts, rough, wave } from "./look.mjs";
+import lookOf, { fontsOf, rough, wave } from "./look.mjs";
 
 const session = `tada-draw-${process.pid}`;
 const run = openBrowser(session, steady);
@@ -184,8 +184,9 @@ async function layout({ claim, shots, look }) {
   function bubble(label, { x, y, w, h, tail }) {
     const board = svg(label, "svg", { width: w, height: h });
     for (const cls of ["halo", ""]) {
-      svg(board, "rect", { class: cls, width: w, height: h, rx: 9 });
+      svg(board, "rect", { class: cls, width: w, height: h, rx: look.plain ? 7 : 9 });
       if (tail) svg(board, "polygon", { class: cls, points: tail.points.map(([px, py]) => `${px - x},${py - y}`).join(" ") });
+      if (tail && look.plain) svg(board, "circle", { class: cls, r: 3.5, cx: tail.tip.x - x, cy: tail.tip.y - y });
     }
   }
 
@@ -203,9 +204,9 @@ async function layout({ claim, shots, look }) {
     box.h = Math.max(tip.y, root.y + (flat ? 7 : 0)) - box.y;
     const length = Math.hypot(tip.x - root.x, tip.y - root.y);
     const inward = after ? 4 : -4;
-    const [thin, wide] = length < 40 ? [0, 7] : [1.25, 1.25]; // far away, a line
+    const [thin, wide] = look.plain ? [0.75, 0.75] : length < 40 ? [0, 7] : [1.25, 1.25]; // far away, a line
     const side = (p, half, into = 0) => (flat ? [p.x + into, p.y + half] : [p.x + half, p.y + into]);
-    return { length, points: [side(tip, -thin), side(tip, thin), side(root, wide, inward), side(root, -wide, inward)], box };
+    return { length, tip, points: [side(tip, -thin), side(tip, thin), side(root, wide, inward), side(root, -wide, inward)], box };
   }
 
   // One target or gap may lie in another.
@@ -259,12 +260,20 @@ async function layout({ claim, shots, look }) {
 const shade = (shadow) => shadow.map(([down, blur, colour]) => `0 ${down}px ${blur}px ${colour}`);
 const underline = (look) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${wave.width}" height="${wave.height}" fill="none" stroke="${look.underline}" stroke-width="${wave.line}" stroke-linecap="round"><path d="${wave.path}"/></svg>`)}")`;
 const paper = ({ paper, ink, edgeLine, shadow }) => `--paper:${paper};--ink:${ink};--under:${[`0 0 0 1px ${edgeLine}`, ...shade(shadow)]}`;
-const named = ({ back, text, line, lineWidth, shadow, tilt }) => `--back:${back};--text:${text};--line:${line};--line-width:${lineWidth};--lift:${shade([shadow])};--tilt:${tilt}deg`;
+const named = ({ back, text, line, lineWidth, shadow, tilt = 0, dot }) => `--back:${back};--text:${text};--line:${line};--line-width:${lineWidth};--lift:${shade([shadow])};--tilt:${tilt}deg;--dot:${dot}`;
+
+const straight = (look) => `
+h1{font-weight:600;letter-spacing:-.035em;margin-bottom:22px}h1::after{display:none}
+.tag,.label{font-family:"${look.noteFamily}",${look.family},monospace;font-weight:500;letter-spacing:-.02em}
+.tag{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:16px;padding:0 0 9px;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:0;background:none;color:var(--ink);font-size:12.5px;line-height:20px}
+.quiet .tag{color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.tag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--dot)}
+.label{padding:6px 11px;font-size:12px}.label svg{filter:drop-shadow(var(--lift))}`;
 
 const css = (look) => `
 *{box-sizing:border-box;margin:0}
 html{min-height:100vh;${paper(look)}}html.night{${paper({ ...look, ...look.night })}}
-body{width:${look.width}px;padding:28px ${look.edge}px ${look.edge}px;background:var(--paper);color:var(--ink);font:500 ${look.text}px/1.35 Hand,system-ui;-webkit-font-smoothing:antialiased}
+body{width:${look.width}px;padding:28px ${look.edge}px ${look.edge}px;background:var(--paper);color:var(--ink);font:500 ${look.text}px/1.35 ${look.family},system-ui;-webkit-font-smoothing:antialiased}
 h1{font-size:${look.title}px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance}
 h1::after{content:"";display:block;width:${wave.width}px;height:${wave.height}px;margin-top:2px;background:${underline(look)}}
 main{display:grid;align-items:start;gap:${look.shotGap}px}
@@ -281,7 +290,7 @@ section{${named(look.after)}}.quiet{${named(look.before)}}
 .label svg{position:absolute;inset:0;z-index:-1;overflow:visible;fill:var(--back);filter:url(#rough) drop-shadow(var(--lift))}.halo{stroke:var(--line);stroke-width:var(--line-width);stroke-linejoin:round}
 .label b{flex:none;margin-left:-5px;width:20px;height:20px;border-radius:50%;background:#23211f;color:#fff;font-size:12px;font-weight:750;display:grid;place-items:center}
 .label span{text-wrap:balance}
-${look.clean ? ".frame,.app{border-radius:0}" : ""}`;
+${look.clean ? ".frame,.app{border-radius:0}" : ""}${look.plain ? straight(look) : ""}`;
 
 // Starts the browser `draw` will use while the caller does something else. Gives back how to close it unused.
 export const warm = () =>
@@ -299,7 +308,7 @@ export function draw(files) {
       for (const end of [".png", ".on-dark.png"]) rmSync(resolve(file).replace(/\.json$/, end), { force: true }); // a failed drawing leaves no old picture behind
       const { base, ...data } = load(file);
       const page = `${base}.page-${process.pid}.html`;
-      writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${fonts}${css(data.look)}</style><body>${rough()}<script>${readInk};window.done=(${layout})(${JSON.stringify(data).replaceAll("<", "\\u003c")}).catch((e)=>({error:e.message}))</script>`);
+      writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${fontsOf(data.look)}${css(data.look)}</style><body>${rough()}<script>${readInk};window.done=(${layout})(${JSON.stringify(data).replaceAll("<", "\\u003c")}).catch((e)=>({error:e.message}))</script>`);
       try {
         browser("open", pathToFileURL(page).href);
         browser("set", "viewport", "1600", "900", "2");

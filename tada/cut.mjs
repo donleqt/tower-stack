@@ -4,7 +4,7 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ffmpeg, openBrowser } from "./browser.mjs";
 import { readInk } from "./ink.mjs";
-import lookOf, { fonts, rough, wave } from "./look.mjs";
+import lookOf, { fontsOf, rough, wave } from "./look.mjs";
 
 const fps = 60;
 const scale = 2;
@@ -88,10 +88,20 @@ async function paint({ claim, shots, look, wave, scale, frames }) {
     return canvas;
   };
   const sheet = (draw) => drawn(draw).toDataURL("image/png").split(",")[1];
-  const font = (c, size, weight = 600) => Object.assign(c, { font: `${weight} ${size}px Hand, system-ui`, letterSpacing: "0px" });
+  const font = (c, size, weight = look.plain ? 500 : 600) => Object.assign(c, { font: `${weight} ${size}px "${look.noteFamily}", ${look.family}, system-ui`, letterSpacing: look.plain ? "-0.02em" : "0px" });
+  const titled = (c) => (look.plain ? Object.assign(c, { font: `600 ${look.title}px ${look.family}, system-ui`, letterSpacing: "-0.035em" }) : font(c, look.title, 700));
   const name = (c, shot, x, y) => {
     if (!shot.label) return;
-    const { back, text, tilt } = styleOf(shot);
+    const { back, text, tilt, dot } = styleOf(shot);
+    if (look.plain) {
+      c.fillStyle = dot;
+      c.beginPath();
+      c.arc(x + 5, y + 15, 5, 0, 7);
+      c.fill();
+      font(c, 16).fillStyle = look.ink;
+      c.fillText(shot.label, x + 19, y + 16);
+      return;
+    }
     const w = font(c, 16, 700).measureText(shot.label).width + 20;
     c.save();
     c.translate(x + w / 2, y + 15);
@@ -160,17 +170,20 @@ async function paint({ claim, shots, look, wave, scale, frames }) {
     const { x, y, tip, root, flat } = best;
     const { back, text: words, line, lineWidth, shadow } = styleOf(shot);
     const shapes = [new Path2D(), new Path2D()];
-    shapes[0].roundRect(x, y, w, h, 9);
-    shapes[1].moveTo(tip.x, tip.y);
+    shapes[0].roundRect(x, y, w, h, look.plain ? 8 : 9);
+    if (look.plain) shapes.push(new Path2D());
+    shapes[2]?.arc(tip.x, tip.y, 4.5, 0, 7);
+    if (look.plain) for (const half of [-1, 1]) shapes[1].lineTo(tip.x + (flat ? 0 : half), tip.y + (flat ? half : 0));
+    else shapes[1].moveTo(tip.x, tip.y);
     const inward = flat ? Math.sign(x + w / 2 - tip.x) * 4 : Math.sign(y + h / 2 - tip.y) * 4;
-    for (const half of [-7.5, 7.5]) shapes[1].lineTo(root.x + (flat ? inward : half), root.y + (flat ? half : inward));
+    for (const half of look.plain ? [1, -1] : [-7.5, 7.5]) shapes[1].lineTo(root.x + (flat ? inward : half), root.y + (flat ? half : inward));
     shapes[1].closePath();
     const plain = drawn((c) => {
       Object.assign(c, { strokeStyle: line, fillStyle: back, lineWidth, lineJoin: "round" });
       for (const s of shapes) c.stroke(s);
       for (const s of shapes) c.fill(s);
     });
-    const sketched = drawn((c) => {
+    const sketched = look.plain ? plain : drawn((c) => {
       c.filter = "url(#rough)";
       c.drawImage(plain, 0, 0, stage.w, stage.h);
     });
@@ -281,18 +294,20 @@ async function paint({ claim, shots, look, wave, scale, frames }) {
     }),
   ).catch(() => undefined); // a panel has less blank room than the clip, which is whole without it
   if (!ends) return { stage, app, paper: sheet(paper), painted };
-  if (font(document.createElement("canvas").getContext("2d"), look.title, 700).measureText(claim).width > look.width - 2 * look.edge) throw new Error("the claim is too long for one line of the last picture: shorten it");
+  if (titled(document.createElement("canvas").getContext("2d")).measureText(claim).width > look.width - 2 * look.edge) throw new Error("the claim is too long for one line of the last picture: shorten it");
   const part = (c, t) => {
     const between = (from, to) => from + (to - from) * ease(t);
     const comes = 3 * t - 2;
     faded(c, comes, () => {
-      font(c, look.title, 700).fillStyle = look.ink;
+      titled(c).fillStyle = look.ink;
       c.fillText(claim, look.edge, 34);
-      c.save();
-      c.translate(look.edge, 49);
-      Object.assign(c, { strokeStyle: look.underline, lineWidth: wave.line, lineCap: "round" });
-      c.stroke(new Path2D(wave.path));
-      c.restore();
+      if (!look.plain) {
+        c.save();
+        c.translate(look.edge, 49);
+        Object.assign(c, { strokeStyle: look.underline, lineWidth: wave.line, lineCap: "round" });
+        c.stroke(new Path2D(wave.path));
+        c.restore();
+      }
       for (const { shot, r } of ends.slice(0, -1)) name(c, shot, r.x, y - 42);
     });
     const lead = ends.at(-1);
@@ -327,7 +342,7 @@ function cut(file) {
   const page = `${base}.page-${process.pid}.html`;
   const files = [];
   try {
-    writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${fonts}</style><body>${rough(scale)}<script>${readInk};window.done=(${paint})(${JSON.stringify({ claim, shots, look, wave, scale, frames: Math.round(move * fps) }).replaceAll("<", "\\u003c")}).catch((e)=>({error:e.message}))</script>`);
+    writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${fontsOf(look)}</style><body>${rough(scale)}<script>${readInk};window.done=(${paint})(${JSON.stringify({ claim, shots, look, wave, scale, frames: Math.round(move * fps) }).replaceAll("<", "\\u003c")}).catch((e)=>({error:e.message}))</script>`);
     browser(["open", pathToFileURL(page).href]);
     const { error, stage, app, paper, painted, last, parting } = browser(["eval", "window.done"]).result;
     if (error) throw new Error(`${file}: ${error}`);

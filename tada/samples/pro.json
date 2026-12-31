@@ -1,0 +1,9 @@
+{
+  "claim": "Late orders come first",
+  "size": [390, 700],
+  "look": "pro",
+  "shots": {
+    "before": { "crop": "main ul", "notes": [{ "at": "li >> Assam", "text": "Late, yet at the bottom" }] },
+    "after": { "crop": "main ul", "notes": [{ "at": "li >> Assam", "text": "Now on top" }] }
+  }
+}
