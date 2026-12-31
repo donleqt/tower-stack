@@ -60,9 +60,12 @@ it couldn't reach Radar.
   it from `~/.t3/handoff/tower/seen.json` and send the items left, with
   `"alert": false`.
   Reply with what went where.
-- **Remember**: save each standing limit or "no" from the user in
-  `~/.t3/handoff/tower/limits.md`, and drop it when it's used up. Read the file, if
-  it exists, when this skill loads: the chat may have been cleared.
+- **Remember**: keep `~/.t3/handoff/tower/notes.md`, one line per subject: the
+  user's standing limits and "no"s first, then what you wait for, then how-tos.
+  A new fact replaces the old line, but only the user changes a limit. At the
+  day's first "what's up", move finished lines and used-up limits to
+  `notes-archive.md`. Read the file, if it exists, when this skill loads: the
+  chat may have been cleared.
 - **Report**: speak up unasked only when something needs the user now, broke, is
   ready to try or went live. No progress, no receipts. The rest waits until the user
   asks.
