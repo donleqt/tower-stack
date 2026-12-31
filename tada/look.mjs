@@ -1,25 +1,24 @@
 import { readFileSync } from "node:fs";
 
 // Every look setting. Change one, then run `node bench.mjs` to see it on all samples.
-const warm = {
+const hand = {
   width: 830, // the size GitHub shows a picture in a pull request
   dim: 0.15, // 0 to 1: how dark everything but the targets gets, in a shot that asks for it
   dimDark: 0.25, // the same, on a dark screen
-  ring: 2, // line round a target
-  lit: 4, // space between a target and its line
-  accent: "#2563eb", // labels and lines; pick a colour the app does not use
-  quiet: "#57534a", // the same, in a "before" shot
+  lit: 1, // space between a target and the tip of its note
+  before: { back: "#e3d5bd", text: "#4a3d2c", line: "#8f7d62", lineWidth: 2, shadow: [3, 7, "rgb(35 33 31/.28)"], tilt: -1.5 }, // a shot's name and its notes are one colour
+  after: { back: "#2f6fe0", text: "#fff", line: "#fff", lineWidth: 2.5, shadow: [2, 3, "rgb(0 0 0/.18)"], tilt: 1.2 }, // every shot not named "before"
   gap: "#d6246e", // a measured gap between two elements
   padding: "#0f766e", // measured padding inside one
-  ink: "#1a1a1a",
+  ink: "#23211f",
   inkShadow: "none",
-  paper: "#faf9f6",
-  edgeLine: "#d6d1c6", // round the app
-  shadow: "0 4px 16px rgb(60 50 30/.1)", // under it
-  badge: ["#d0defc", "#1d4ed8"], // a shot's name: back and text
-  badgeBefore: ["#e9e5dc", "#57534a"],
+  underline: "#e3d5bd", // the wavy line under a claim, which tells it from the pull request's own headings
+  paper: "#fff",
+  edgeLine: "transparent", // round the app; a drawn one looks like a part of the app
+  shadow: [[1, 3, "rgb(35 33 31/.1)"], [10, 28, "rgb(35 33 31/.16)"]], // under it: down, blur, colour
+  night: { ink: "#f0f6fc", paper: "#0d1117", shadow: [[10, 30, "rgb(0 0 0/.4)"]] }, // GitHub's dark theme
   speed: "#57534a", // "Slowed down 6×" in a clip
-  title: 21,
+  title: 23,
   text: 14,
   measureText: 13,
   labelWidth: 250, // widest label
@@ -30,7 +29,7 @@ const warm = {
   tail: 72, // blank app kept below the last thing in the shots, room for a note
   tallest: 2.4, // times the width: a reviewer scrolls past a longer picture
   edge: 32, // paper round everything
-  shotGap: 28,
+  shotGap: 34,
   bubble: 21, // text of a speech bubble in a clip
   bubbleEnd: 17, // the same, in the last picture
   clipHeight: 640, // the tallest GitHub shows a clip
@@ -42,9 +41,9 @@ const warm = {
 const looks = {
   clean: {
     clean: true,
-    paper: "#fff",
     edgeLine: "#d9d9d9",
-    shadow: "0 0 transparent",
+    shadow: [],
+    night: { ...hand.night, shadow: [] },
     title: 26,
   },
   peaks: {
@@ -53,16 +52,30 @@ const looks = {
     ink: "#fff",
     inkShadow: "0 0 3px rgb(10 20 60/.45),0 1px 14px rgb(10 20 60/.7)", // keeps a claim readable on pale sky
     speed: "#fff",
-    edgeLine: "rgb(20 30 70/.16)",
-    shadow: "0 16px 38px rgb(10 15 50/.34),0 3px 8px rgb(10 15 50/.18)",
-    badge: ["#fff", "#1d4ed8"],
-    badgeBefore: ["rgb(255 255 255/.88)", "#4a463e"],
+    shadow: [[16, 38, "rgb(10 15 50/.34)"], [3, 8, "rgb(10 15 50/.18)"]],
+    night: undefined, // the photo suits both themes
   },
 };
 
+const data = (file) => readFileSync(new URL(file, import.meta.url), "base64");
+const face = (file, range) => `@font-face{font-family:Hand;font-weight:400 800;src:url(data:font/woff2;base64,${data(`fonts/${file}.woff2`)});unicode-range:${range}}`;
+
+// For the head of a page: the hand font, Shantell Sans, whose licence is in `fonts`.
+export const fonts = [
+  face("latin-ext", "U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-2FF,U+304,U+308,U+329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF"),
+  face("vietnamese", "U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+329,U+1EA0-1EF9,U+20AB"),
+  face("latin", "U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"),
+].join("");
+
+// For the body of a page: the filter that gives a note its hand-drawn edge. A canvas counts its own pixels, `scale` to one of the page's.
+export const rough = (scale = 1) =>
+  `<svg width="0" height="0" style="position:absolute"><filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="${0.022 / scale}" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="${5 * scale}"/></filter></svg>`;
+
+export const wave = { path: "M3 7c22-5 40-4 60-2s36 3 56 0 32-3 48-1", width: 170, height: 12, line: 3.5 }; // the line under a claim
+
 export default function lookOf({ look }, file) {
-  if (look === undefined) return warm;
+  if (look === undefined) return hand;
   if (!Object.hasOwn(looks, look)) throw new Error(`${file}: there is no look "${look}", use ${Object.keys(looks).join(" or ")}, or leave it out`);
   const { photo } = looks[look];
-  return { ...warm, ...looks[look], photo: photo && `data:image/jpeg;base64,${readFileSync(new URL(`photos/${photo}`, import.meta.url), "base64")}` };
+  return { ...hand, ...looks[look], photo: photo && `data:image/jpeg;base64,${data(`photos/${photo}`)}` };
 }

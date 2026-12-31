@@ -19,12 +19,12 @@ const historyFile = join(home, "history.jsonl");
 const history = existsSync(historyFile) ? readFileSync(historyFile, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
 const note = (entry) => appendFileSync(historyFile, `${JSON.stringify({ at: new Date().toISOString(), version, ...entry })}\n`);
 const version = createHash("sha256")
-  .update(["look.mjs", "draw.mjs", "ink.mjs", "capture.mjs", "browser.mjs", "same.mjs", "photos/peaks.jpg"].map((f) => readFileSync(join(here, f))).join())
+  .update(["look.mjs", "draw.mjs", "ink.mjs", "capture.mjs", "browser.mjs", "same.mjs", "photos/peaks.jpg", ...readdirSync(join(here, "fonts")).map((f) => `fonts/${f}`)].map((f) => readFileSync(join(here, f))).join())
   .digest("hex")
   .slice(0, 7);
 const base64 = (file) => readFileSync(file, "base64");
 const specs = (dir) => readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".boxes.json"));
-const pictures = (dir) => specs(dir).map((f) => f.replace(/json$/, "png"));
+const pictures = (dir) => specs(dir).flatMap((f) => [".png", ".on-dark.png"].map((end) => f.replace(".json", end))).filter((f) => existsSync(join(dir, f)));
 // The look and every sample, so an edit to either asks for a new run.
 const inputs = () => {
   const hash = createHash("sha256").update(version);
@@ -60,6 +60,12 @@ if (command === "approve") {
 function needFreshRun() {
   const done = join(dirs.last, "inputs");
   if (!existsSync(done) || readFileSync(done, "utf8") !== inputs()) throw new Error("the look or a sample changed, or the last run failed: run the bench first");
+}
+
+function stateOf(files) {
+  const olds = files.map((f) => join(dirs.approved, basename(f)));
+  if (!olds.every(existsSync)) return "new";
+  return files.every((f, i) => looksSame(...[olds[i], f].map(base64))) ? "same" : "changed";
 }
 
 function run() {
@@ -98,13 +104,12 @@ function run() {
   const samples = names.map((f, i) => {
     const { claim, shots } = JSON.parse(readFileSync(join(dirs.last, f), "utf8"));
     const sample = basename(f, ".json");
-    const old = join(dirs.approved, `${sample}.png`);
     return {
       sample,
       claim: claim ?? Object.values(shots).map((s) => s.claim).join(" / "),
       seconds: drawn[i].seconds + (capture[f] ?? []).reduce((a, b) => a + b, 0),
       zoom: drawn[i].zoom,
-      state: !existsSync(old) ? "new" : looksSame(...[old, drawn[i].out].map(base64)) ? "same" : "changed",
+      state: stateOf([drawn[i].out, drawn[i].night].filter(Boolean)),
     };
   });
   const before = history.findLast((h) => h.samples);
@@ -130,7 +135,8 @@ function run() {
   );
 
   const escape = (t) => t.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-  const picture = (dir, s) => (existsSync(join(dirs[dir], `${s.sample}.png`)) ? `<a href="${dir}/${s.sample}.png"><img src="${dir}/${s.sample}.png?${version}"></a>` : "<i>None yet</i>");
+  const picture = (dir, s) =>
+    `<div>${[`${s.sample}.png`, `${s.sample}.on-dark.png`].filter((f) => existsSync(join(dirs[dir], f))).map((f) => `<a href="${dir}/${f}"><img src="${dir}/${f}?${version}"></a>`).join("") || "<i>None yet</i>"}</div>`;
   const page = join(home, "compare.html");
   writeFileSync(
     page,

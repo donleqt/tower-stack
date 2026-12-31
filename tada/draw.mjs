@@ -1,11 +1,11 @@
-// node draw.mjs <spec.json>...   Draws <spec>.png from the saved captures. Needs no running app.
+// node draw.mjs <spec.json>...   Draws <spec>.png and its dark twin <spec>.on-dark.png from the saved captures. Needs no running app.
 import { spawn } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { openBrowser } from "./browser.mjs";
 import { readInk } from "./ink.mjs";
-import lookOf from "./look.mjs";
+import lookOf, { fonts, rough, wave } from "./look.mjs";
 
 const session = `tada-draw-${process.pid}`;
 const run = openBrowser(session);
@@ -34,6 +34,7 @@ function load(file) {
       return { n: n.n, text: n.text, box: b };
     });
     if (look.clean && (notes.length || shot.gaps?.length)) throw new Error(`"${name}" is drawn clean: drop its notes and gaps, or the clean look`);
+    if (!shot.dim && notes.some((n) => !n.text)) throw new Error(`a note in "${name}" has no text, so nothing would show`);
     if (shot.dim && !notes.length) throw new Error(`"${name}" is dimmed but marks nothing`);
     const marks = (shot.gaps ?? []).map((g) => {
       const saved = gaps.find((s) => JSON.stringify(s.of) === JSON.stringify(g));
@@ -54,6 +55,7 @@ function load(file) {
 
 // Runs in the page that becomes the picture.
 async function layout({ claim, shots, look }) {
+  await Promise.all([...document.fonts].map((f) => f.load()));
   const add = (parent, tag, cls, text = "") => {
     const e = parent.appendChild(document.createElement(tag));
     e.className = cls;
@@ -104,20 +106,17 @@ async function layout({ claim, shots, look }) {
     await img.decode();
 
     for (const n of s.notes) {
-      const [x, y] = [n.box.x - s.crop.x - look.lit, n.box.y - s.crop.y - look.lit].map((v) => Math.max(1, v)); // inside the frame, or its ring is cut
+      const [x, y] = [n.box.x - s.crop.x - look.lit, n.box.y - s.crop.y - look.lit].map((v) => Math.max(1, v)); // inside the frame, or its pointer is cut
       n.lit = { x, y, w: Math.min(s.crop.w - 1, n.box.x - s.crop.x + n.box.w + look.lit) - x, h: Math.min(s.crop.h - 1, n.box.y - s.crop.y + n.box.h + look.lit) - y };
     }
     const ink = readInk(img, s);
-    if (ink.dark) section.classList.add("dark");
-    if (s.notes.length) {
+    s.dark = ink.dark;
+    if (s.dim) {
       const board = svg(app, "svg", { width: s.crop.w, height: s.crop.h });
-      if (s.dim) {
-        const mask = svg(board, "mask", { id: `lit${i}` });
-        svg(mask, "rect", { width: "100%", height: "100%", fill: "#fff" });
-        for (const { lit } of s.notes) svg(mask, "rect", { x: lit.x, y: lit.y, width: lit.w, height: lit.h, rx: 8, fill: "#000" });
-        svg(board, "rect", { width: "100%", height: "100%", fill: "#0d0f14", opacity: ink.dark ? look.dimDark : look.dim, mask: `url(#lit${i})` });
-      }
-      for (const { lit } of s.notes) svg(board, "rect", { class: "ring", x: lit.x, y: lit.y, width: lit.w, height: lit.h, rx: 8 });
+      const mask = svg(board, "mask", { id: `lit${i}` });
+      svg(mask, "rect", { width: "100%", height: "100%", fill: "#fff" });
+      for (const { lit } of s.notes) svg(mask, "rect", { x: lit.x, y: lit.y, width: lit.w, height: lit.h, rx: 8, fill: "#000" });
+      svg(board, "rect", { width: "100%", height: "100%", fill: "#0d0f14", opacity: ink.dark ? look.dimDark : look.dim, mask: `url(#lit${i})` });
     }
 
     const blocked = measure(frame, app, s, ink);
@@ -136,7 +135,7 @@ async function layout({ claim, shots, look }) {
       bubble(label, spot);
     }
   }
-  return { h: document.body.offsetHeight, zoom };
+  return { h: document.body.offsetHeight, zoom, dark: shots.some((s) => s.dark) };
 
   // Fills every measured gap and writes its size in it, or beside it when it is too small.
   function measure(frame, app, s, ink) {
@@ -175,12 +174,13 @@ async function layout({ claim, shots, look }) {
         const next = [n, ...notes.filter((o) => o !== n)];
         return tried.length > 20 || [notes, ...tried].some((t) => t.every((o, i) => o === next[i])) ? { stuck: n } : placeAll(next, s, blocked, ink, strict, [notes, ...tried]);
       }
+      if (!holds(n.lit, spot)) spot.tail ??= pointer(spot, n.lit); // or nothing would show what it marks
       spots.push({ label: n.label, spot });
     }
     return { spots };
   }
 
-  // One shape of the label and its pointer, with one white line round both. Inside its target a label needs none.
+  // One shape of the label and its pointer, with one line round both. Inside its target a label needs none.
   function bubble(label, { x, y, w, h, tail }) {
     const board = svg(label, "svg", { width: w, height: h });
     for (const cls of ["halo", ""]) {
@@ -189,7 +189,7 @@ async function layout({ claim, shots, look }) {
     }
   }
 
-  // From the nearest edge of a label to the line round its target, or nothing when it lies off a corner.
+  // From the nearest edge of a label to its target, or nothing when it lies off a corner.
   function pointer({ x, y, w, h }, lit) {
     const [dx, dy] = [Math.max(lit.x - x - w, x - lit.x - lit.w), Math.max(lit.y - y - h, y - lit.y - lit.h)];
     if (Math.min(dx, dy) > 40) return;
@@ -256,27 +256,32 @@ async function layout({ claim, shots, look }) {
   }
 }
 
+const shade = (shadow) => shadow.map(([down, blur, colour]) => `0 ${down}px ${blur}px ${colour}`);
+const underline = (look) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${wave.width}" height="${wave.height}" fill="none" stroke="${look.underline}" stroke-width="${wave.line}" stroke-linecap="round"><path d="${wave.path}"/></svg>`)}")`;
+const paper = ({ paper, ink, edgeLine, shadow }) => `--paper:${paper};--ink:${ink};--under:${[`0 0 0 1px ${edgeLine}`, ...shade(shadow)]}`;
+const named = ({ back, text, line, lineWidth, shadow, tilt }) => `--back:${back};--text:${text};--line:${line};--line-width:${lineWidth};--lift:${shade([shadow])};--tilt:${tilt}deg`;
+
 const css = (look) => `
 *{box-sizing:border-box;margin:0}
-html{min-height:100vh}
-body{width:${look.width}px;padding:28px ${look.edge}px ${look.edge}px;background:${look.photo ? `url(${look.photo}) 50% ${look.photoTop * 100}%/cover` : look.paper};color:${look.ink};font:500 ${look.text}px/1.35 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1{font-size:${look.title}px;line-height:1.3;font-weight:650;letter-spacing:-.012em;margin-bottom:20px;text-wrap:balance;text-shadow:${look.inkShadow}}
+html{min-height:100vh;${paper(look)}}${look.night ? `html.night{${paper({ ...look, ...look.night })}}` : ""}
+body{width:${look.width}px;padding:28px ${look.edge}px ${look.edge}px;background:${look.photo ? `url(${look.photo}) 50% ${look.photoTop * 100}%/cover` : "var(--paper)"};color:var(--ink);font:500 ${look.text}px/1.35 Hand,system-ui;-webkit-font-smoothing:antialiased}
+h1{font-size:${look.title}px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance;text-shadow:${look.inkShadow}}
+h1::after{content:"";display:block;width:${wave.width}px;height:${wave.height}px;margin-top:2px;background:${underline(look)}}
 main{display:grid;align-items:start;gap:${look.shotGap}px}
-.lone h1{text-align:center}.lone main{justify-content:center}
+.lone h1{text-align:center}.lone h1::after{margin-inline:auto}.lone main{justify-content:center}
 .claims section{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
-section{--label:${look.accent};--ring:var(--label)}.quiet{--label:${look.quiet}}.dark{--ring:color-mix(in oklab,var(--label) 45%,#fff)}
-.tag{width:fit-content;margin-bottom:10px;padding:3px 10px;border-radius:7px;font-size:13px;line-height:18px;font-weight:650;background:${look.badge[0]};color:${look.badge[1]}}.quiet .tag{background:${look.badgeBefore[0]};color:${look.badgeBefore[1]}}
-.frame{position:relative;border-radius:12px;box-shadow:0 0 0 1px ${look.edgeLine},${look.shadow}}
+section{${named(look.after)}}.quiet{${named(look.before)}}
+.tag{width:fit-content;margin-bottom:14px;padding:3px 10px;border-radius:2px;font-size:16px;line-height:22px;font-weight:700;background:var(--back);color:var(--text);transform:rotate(var(--tilt))}
+.frame{position:relative;border-radius:12px;box-shadow:var(--under)}
 .app{position:absolute;inset:0;overflow:clip;border-radius:12px}.app>*{position:absolute;max-width:none}.app>svg{inset:0}
-.ring{fill:none;stroke:var(--ring);stroke-width:${look.ring}}
 .frame{--size:${look.gap}}.inner{--size:${look.padding}}
 .gap{fill:var(--size);fill-opacity:.28}.lead{stroke:var(--size);stroke-width:1.5}
 .size{position:absolute;padding:0 5px;border-radius:5px;background:var(--size);color:#fff;font-size:${look.measureText}px;line-height:18px;font-weight:650;text-align:center}
-.label{position:absolute;display:flex;align-items:center;gap:8px;padding:5px 11px;color:#fff;font-weight:600;isolation:isolate}
-.label svg{position:absolute;inset:0;z-index:-1;overflow:visible;fill:var(--label);filter:drop-shadow(0 2px 5px rgb(0 0 0/.25))}.halo{stroke:#fff;stroke-width:3;stroke-linejoin:round}
-.label b{flex:none;margin-left:-5px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--label);font-size:12px;font-weight:750;display:grid;place-items:center}
+.label{position:absolute;display:flex;align-items:center;gap:8px;padding:5px 11px;color:var(--text);font-weight:600;isolation:isolate}
+.label svg{position:absolute;inset:0;z-index:-1;overflow:visible;fill:var(--back);filter:url(#rough) drop-shadow(var(--lift))}.halo{stroke:var(--line);stroke-width:var(--line-width);stroke-linejoin:round}
+.label b{flex:none;margin-left:-5px;width:20px;height:20px;border-radius:50%;background:#23211f;color:#fff;font-size:12px;font-weight:750;display:grid;place-items:center}
 .label span{text-wrap:balance}
-${look.clean ? ".tag{padding:0;font-size:17px;line-height:24px}.tag,.quiet .tag{background:none;color:inherit}.quiet .tag{color:#c81e1e}.quiet~section .tag{color:#15803d}.frame,.app{border-radius:0}" : ""}`;
+${look.clean ? ".frame,.app{border-radius:0}" : ""}`;
 
 // Starts the browser `draw` will use while the caller does something else. Gives back how to close it unused.
 export const warm = () =>
@@ -284,27 +289,32 @@ export const warm = () =>
     spawn("agent-browser", ["--session", session, "open", "about:blank"], { stdio: "ignore" }).on("error", () => done()).on("close", () => done(() => browser("close")));
   });
 
-// Returns one { out, seconds, zoom } per spec. `zoom` is the size of the app in the picture.
+// Returns one { out, night, seconds, zoom } per spec. `night` is the twin for GitHub's dark theme, when it has one. `zoom` is the size of the app in the picture.
 export function draw(files) {
   try {
     browser("open", "about:blank"); // so the first picture's time is not the browser's start
     return files.map((file) => {
       const start = performance.now();
       if (!/^[^.]+\.json$/.test(basename(file))) throw new Error(`${file} is not a <name>.json spec, or has another dot in its name`);
-      rmSync(resolve(file).replace(/\.json$/, ".png"), { force: true }); // a failed drawing leaves no old picture behind
+      for (const end of [".png", ".on-dark.png"]) rmSync(resolve(file).replace(/\.json$/, end), { force: true }); // a failed drawing leaves no old picture behind
       const { base, ...data } = load(file);
       const page = `${base}.page-${process.pid}.html`;
-      writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${css(data.look)}</style><body><script>${readInk};window.done=(${layout})(${JSON.stringify(data).replaceAll("<", "\\u003c")}).catch((e)=>({error:e.message}))</script>`);
+      writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${fonts}${css(data.look)}</style><body>${rough()}<script>${readInk};window.done=(${layout})(${JSON.stringify(data).replaceAll("<", "\\u003c")}).catch((e)=>({error:e.message}))</script>`);
       try {
         browser("open", pathToFileURL(page).href);
         browser("set", "viewport", "1600", "900", "2");
-        const { h, zoom, error } = browser("eval", "window.done").result;
+        const { h, zoom, dark, error } = browser("eval", "window.done").result;
         if (error) throw new Error(`${file}: ${error}`);
         if (h > data.look.width * data.look.tallest) throw new Error(`${file}: the picture would be ${Math.round(h)}px tall, over ${Math.round(data.look.width * data.look.tallest)}: crop the smallest element that holds the change, or narrow the viewport so the shots stand side by side`);
         browser("set", "viewport", `${data.look.width}`, `${Math.ceil(h)}`, "2");
-        browser("eval", "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))"); // or the resize shows
-        browser("screenshot", `${base}.png`);
-        return { out: `${base}.png`, seconds: (performance.now() - start) / 1000, zoom };
+        const shoot = (night, out) => {
+          browser("eval", `document.documentElement.classList.toggle("night", ${night});new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))`); // or the change shows
+          browser("screenshot", out);
+          return out;
+        };
+        const out = shoot(false, `${base}.png`);
+        const night = data.look.night && !dark ? shoot(true, `${base}.on-dark.png`) : undefined; // a dark app sinks into dark paper
+        return { out, night, seconds: (performance.now() - start) / 1000, zoom };
       } finally {
         rmSync(page, { force: true });
       }
@@ -318,7 +328,7 @@ if (import.meta.main === undefined) throw new Error("needs Node 24.2 or newer");
 if (import.meta.main) {
   try {
     if (process.argv.length < 3) throw new Error("usage: draw.mjs <spec.json>...");
-    for (const { out, zoom } of draw(process.argv.slice(2))) console.log(`${out}  app at ${Math.round(zoom * 100)}%. Next: step 5.`);
+    for (const { out, night, zoom } of draw(process.argv.slice(2))) console.log(`${[out, night].filter(Boolean).join("  ")}  app at ${Math.round(zoom * 100)}%. Next: step 5.`);
   } catch (e) {
     console.error(e.message);
     process.exit(1);

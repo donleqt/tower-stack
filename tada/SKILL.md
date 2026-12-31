@@ -67,7 +67,7 @@ claim. Keep the 1 to 3 that carry the pull request, and try, open or check nothi
      shot named `before` is drawn quiet. A grid
      needs no notes: each label answers the claim.
    - A note talks only about what it marks, and adds something the picture doesn't say.
-     Without `text` it is only an outline.
+     Only on a dimmed shot may `text` be left out.
    - `"gaps"` on a shot measures instead of notes: `{ "from": "#a", "to": "#b" }`
      between the visible edges of two elements, `{ "padding": "#a" }` inside one.
      The script writes the numbers. One kind of spacing a picture.
@@ -102,6 +102,9 @@ claim. Keep the 1 to 3 that carry the pull request, and try, open or check nothi
    at 2x: `set viewport 768 1000 2`, or `390 844 2` for phone.
 3. Capture and draw: `node <skill>/capture.mjs late-orders.json before <s1> after <s2> draw`.
    Shots of one session go one by one, `draw` after the last.
+   Beside `late-orders.png` this draws a twin for readers of GitHub's dark theme,
+   `late-orders.on-dark.png`, unless the app itself is dark. Only the paper differs, so
+   step 5 skips the twin.
    An error says what to fix, such as the locator, viewport or state. Never work around
    it, and don't read the scripts' source.
    A state that shows for a moment (loading, a toast) needs its click, a `sleep 0.3` and
@@ -110,6 +113,18 @@ claim. Keep the 1 to 3 that carry the pull request, and try, open or check nothi
 5. In one message, open every finished picture, and give the one that carries the pull
    request, alone, to a fresh subagent (Haiku, low effort): what changed? Every note must
    be true of the pixels beside it. If the subagent can't say, fix the picture.
+6. In the pull request, a picture with a twin follows the reader's theme:
+
+   ```html
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="<address of late-orders.on-dark.png>">
+     <img alt="Late orders come first" src="<address of late-orders.png>">
+   </picture>
+   ```
+
+   `gh --attach` fills in addresses only in `![](./late-orders.png)`, never in this block. So
+   attach both files that way first, read their addresses from the body, then swap the two
+   lines for the block with `gh pr edit`.
 
 ## Improve this skill
 

@@ -4,9 +4,10 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ffmpeg, openBrowser } from "./browser.mjs";
 import { readInk } from "./ink.mjs";
-import lookOf from "./look.mjs";
+import lookOf, { fonts, rough, wave } from "./look.mjs";
 
 const fps = 60;
+const scale = 2;
 const press = 0.4; // how long the tap mark shows
 const fade = 0.1; // a bubble comes and goes
 const move = 0.6; // the next shot slides over the last one, and at the end they move side by side
@@ -54,8 +55,8 @@ function load(file) {
 }
 
 // Runs in the page. Draws everything but the film, each as a see-through picture of the whole stage.
-async function paint({ claim, shots, look, frames }) {
-  const scale = 2;
+async function paint({ claim, shots, look, wave, scale, frames }) {
+  await Promise.all([...document.fonts].map((f) => f.load()));
   const { viewport } = shots[0].steps[0].start;
   const side = (look.width - 2 * look.edge) / viewport.w;
   const margin = 16;
@@ -68,7 +69,7 @@ async function paint({ claim, shots, look, frames }) {
   const app = { w: even(viewport.w * zoom), h: even(viewport.h * zoom), y: top };
   app.x = even((look.width - app.w) / 2);
   const stage = { w: look.width, h: even(top + app.h + margin) };
-  const colour = (shot) => (shot.name === "before" ? look.quiet : look.accent);
+  const styleOf = (shot) => (shot.name === "before" ? look.before : look.after);
   const picture = async (src) => {
     const image = Object.assign(new Image(), { src });
     await image.decode();
@@ -83,28 +84,34 @@ async function paint({ claim, shots, look, frames }) {
     const [w, h] = [photo.width * grow, photo.height * grow];
     c.drawImage(photo, (stage.w - w) / 2, (stage.h - h) * look.photoTop, w, h);
   };
-  const sheet = (draw) => {
+  const drawn = (draw) => {
     const canvas = Object.assign(document.createElement("canvas"), { width: stage.w * scale, height: stage.h * scale });
     const c = canvas.getContext("2d");
     c.scale(scale, scale);
     c.textBaseline = "middle";
     draw(c);
-    return canvas.toDataURL("image/png").split(",")[1];
+    return canvas;
   };
-  const font = (c, size, weight = 600) => Object.assign(c, { font: `${weight} ${size}px -apple-system, system-ui, sans-serif`, letterSpacing: `${size > 16 ? -0.012 * size : 0}px` });
+  const sheet = (draw) => drawn(draw).toDataURL("image/png").split(",")[1];
+  const font = (c, size, weight = 600) => Object.assign(c, { font: `${weight} ${size}px Hand, system-ui`, letterSpacing: "0px" });
   const name = (c, shot, x, y) => {
     if (!shot.label) return;
-    const [back, text] = shot.name === "before" ? look.badgeBefore : look.badge;
-    font(c, 15, 650).fillStyle = back;
+    const { back, text, tilt } = styleOf(shot);
+    const w = font(c, 16, 700).measureText(shot.label).width + 20;
+    c.save();
+    c.translate(x + w / 2, y + 15);
+    c.rotate((tilt * Math.PI) / 180);
+    c.fillStyle = back;
     c.beginPath();
-    c.roundRect(x, y + 2, c.measureText(shot.label).width + 22, 27, 8);
+    c.roundRect(-w / 2, -14, w, 28, 2);
     c.fill();
     c.fillStyle = text;
-    c.fillText(shot.label, x + 11, y + 15.5);
+    c.fillText(shot.label, 10 - w / 2, 1);
+    c.restore();
   };
   // Beside the shot's name, or below it when the tag stands beside a phone.
   const speed = (c, shot, text) => {
-    const after = shot.label ? font(c, 15, 650).measureText(shot.label).width + 34 : 0;
+    const after = shot.label ? font(c, 16, 700).measureText(shot.label).width + 34 : 0;
     font(c, 15).fillStyle = look.speed;
     c.fillText(text, look.edge + (beside ? 0 : after), beside ? app.y + 62 : 27.5);
   };
@@ -112,11 +119,17 @@ async function paint({ claim, shots, look, frames }) {
     c.beginPath();
     c.roundRect(r.x, r.y, r.w, r.h, 14);
   };
-  const border = (c, r) => {
+  // The page's blur is in its own pixels, a canvas counts its own.
+  const shade = (c, [down, blur, colour]) => Object.assign(c, { shadowColor: colour, shadowBlur: blur * scale, shadowOffsetY: down * scale });
+  const lifted = (c, r) => {
     outline(c, r);
-    c.strokeStyle = look.edgeLine;
-    c.lineWidth = 2;
-    c.stroke();
+    c.save();
+    c.fillStyle = "#fff"; // the film covers it
+    for (const shadow of look.shadow) {
+      shade(c, shadow);
+      c.fill();
+    }
+    c.restore();
   };
   const placed = (box, r, z) => ({ x: r.x + box.x * z, y: r.y + box.y * z, w: box.w * z, h: box.h * z });
 
@@ -150,19 +163,31 @@ async function paint({ claim, shots, look, frames }) {
     }
     if (!best) throw new Error(`no blank room for "${text}" beside "${at}" in "${shot.name}": shorten it, point at a smaller target, or use a larger viewport`);
     const { x, y, tip, root, flat } = best;
-    return (c) => {
-      const shapes = [new Path2D(), new Path2D()];
-      shapes[0].roundRect(x, y, w, h, 9);
-      shapes[1].moveTo(tip.x, tip.y);
-      const inward = flat ? Math.sign(x + w / 2 - tip.x) * 4 : Math.sign(y + h / 2 - tip.y) * 4;
-      for (const half of [-7.5, 7.5]) shapes[1].lineTo(root.x + (flat ? inward : half), root.y + (flat ? half : inward));
-      shapes[1].closePath();
-      Object.assign(c, { strokeStyle: "#fff", fillStyle: colour(shot), lineWidth: 4, lineJoin: "round" });
+    const { back, text: words, line, lineWidth, shadow } = styleOf(shot);
+    const shapes = [new Path2D(), new Path2D()];
+    shapes[0].roundRect(x, y, w, h, 9);
+    shapes[1].moveTo(tip.x, tip.y);
+    const inward = flat ? Math.sign(x + w / 2 - tip.x) * 4 : Math.sign(y + h / 2 - tip.y) * 4;
+    for (const half of [-7.5, 7.5]) shapes[1].lineTo(root.x + (flat ? inward : half), root.y + (flat ? half : inward));
+    shapes[1].closePath();
+    const plain = drawn((c) => {
+      Object.assign(c, { strokeStyle: line, fillStyle: back, lineWidth, lineJoin: "round" });
       for (const s of shapes) c.stroke(s);
       for (const s of shapes) c.fill(s);
-      font(c, size).fillStyle = "#fff";
+    });
+    const sketched = drawn((c) => {
+      c.filter = "url(#rough)";
+      c.drawImage(plain, 0, 0, stage.w, stage.h);
+    });
+    const whole = drawn((c) => {
+      c.save();
+      shade(c, shadow);
+      c.drawImage(sketched, 0, 0, stage.w, stage.h);
+      c.restore();
+      font(c, size).fillStyle = words;
       c.fillText(text, x + size * 0.6, y + h / 2 + 0.5);
-    };
+    });
+    return (c) => c.drawImage(whole, 0, 0, stage.w, stage.h);
   };
 
   // What moves between shots, over the bare paper: 0 is where the last shot stopped, 1 where the next one starts.
@@ -181,7 +206,7 @@ async function paint({ claim, shots, look, frames }) {
       c.fill();
       c.restore();
     }
-    faded(c, line, () => border(c, r));
+    faded(c, line, () => lifted(c, r));
     c.save();
     outline(c, r);
     c.clip();
@@ -203,7 +228,7 @@ async function paint({ claim, shots, look, frames }) {
     const frame = sheet((c) => {
       paper(c);
       heading(c, shot);
-      border(c, app);
+      lifted(c, app);
       outline(c, app);
       c.globalCompositeOperation = "destination-out";
       c.fill();
@@ -215,7 +240,7 @@ async function paint({ claim, shots, look, frames }) {
       old &&
       film((c, t) => {
         heading(c, t < 0.5 ? old : shot);
-        card(c, [[under, 1]], app, { line: 1 - t }); // two see-through lines in one place would be darker
+        card(c, [[under, 1]], app, { line: 1 - t }); // two see-through shadows in one place would be darker
         faded(c, 1 - 4 * t, () => bubbleOld?.(c));
         card(c, [[over, 1]], { ...app, x: app.x + (stage.w - app.x + 40) * (1 - ease(t)) }, { lift: 1 - t });
       });
@@ -230,7 +255,7 @@ async function paint({ claim, shots, look, frames }) {
         then: then && sheet(then),
         fast: s.fast > 1 && sheet((c) => speed(c, shot, `Sped up ${s.fast}×`)),
         tap: tap && sheet((c) => {
-          for (const [radius, fill, line] of [[24, "transparent", colour(shot)], [22, `${colour(shot)}80`, "#fff"]]) {
+          for (const [radius, fill, line] of [[24, "transparent", styleOf(shot).line], [22, `${styleOf(shot).back}80`, "#fff"]]) {
             c.beginPath();
             c.arc(tap.x + tap.w / 2, tap.y + tap.h / 2, radius, 0, 7);
             Object.assign(c, { fillStyle: fill, strokeStyle: line, lineWidth: 2.5 });
@@ -261,13 +286,18 @@ async function paint({ claim, shots, look, frames }) {
     }),
   ).catch(() => undefined); // a panel has less blank room than the clip, which is whole without it
   if (!ends) return { stage, app, paper: sheet(paper), painted };
-  if (font(document.createElement("canvas").getContext("2d"), look.title, 650).measureText(claim).width > look.width - 2 * look.edge) throw new Error("the claim is too long for one line of the last picture: shorten it");
+  if (font(document.createElement("canvas").getContext("2d"), look.title, 700).measureText(claim).width > look.width - 2 * look.edge) throw new Error("the claim is too long for one line of the last picture: shorten it");
   const part = (c, t) => {
     const between = (from, to) => from + (to - from) * ease(t);
     const comes = 3 * t - 2;
     faded(c, comes, () => {
-      font(c, look.title, 650).fillStyle = look.ink;
-      c.fillText(claim, look.edge, 39);
+      font(c, look.title, 700).fillStyle = look.ink;
+      c.fillText(claim, look.edge, 34);
+      c.save();
+      c.translate(look.edge, 49);
+      Object.assign(c, { strokeStyle: look.underline, lineWidth: wave.line, lineCap: "round" });
+      c.stroke(new Path2D(wave.path));
+      c.restore();
       for (const { shot, r } of ends.slice(0, -1)) name(c, shot, r.x, y - 42);
     });
     const lead = ends.at(-1);
@@ -302,7 +332,7 @@ function cut(file) {
   const page = `${base}.page-${process.pid}.html`;
   const files = [];
   try {
-    writeFileSync(page, `<!doctype html><meta charset="utf-8"><script>${readInk};window.done=(${paint})(${JSON.stringify({ claim, shots, look, frames: Math.round(move * fps) }).replaceAll("<", "\\u003c")}).catch((e)=>({error:e.message}))</script>`);
+    writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${fonts}</style><body>${rough(scale)}<script>${readInk};window.done=(${paint})(${JSON.stringify({ claim, shots, look, wave, scale, frames: Math.round(move * fps) }).replaceAll("<", "\\u003c")}).catch((e)=>({error:e.message}))</script>`);
     browser(["open", pathToFileURL(page).href]);
     const { error, stage, app, paper, painted, last, parting } = browser(["eval", "window.done"]).result;
     if (error) throw new Error(`${file}: ${error}`);
