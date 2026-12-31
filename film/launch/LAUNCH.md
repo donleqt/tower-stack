@@ -20,7 +20,7 @@ ad to change, not to imitate.
 - A beat every 0.5 s, and cuts land on it.
 - Move the pieces of the app (a row, a button, a message) in 3D, always drifting a little. A product
   without its own screen may be drawn in HTML, with only what it really does: tell the user.
-- Few, big words. After the fast part, one calm moment.
+- Few, big words. After the fast part, hold one picture still.
 
 ```sh
 node <skill>/launch/launch.mjs <folder> read 12  # 12 reads, about a minute, with measurements

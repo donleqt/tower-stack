@@ -1,7 +1,7 @@
 # Intro
 
-A quick, chill hello, 25 to 40 seconds, music only. It works muted, and someone half watching still
-gets what the product does.
+One idea, told fast: 25 to 40 seconds, music only. Open in the middle of the moment, never on a logo
+or title. It works muted, and someone half watching still gets what the product does.
 
 ## Write it
 
@@ -25,7 +25,7 @@ to get it.
 
 `node <skill>/launch/launch.mjs <folder> sound` makes `<name>.mp4`. No `lines` in `ad.json`.
 
-The music carries the film: original, 120 beats a minute, relaxed and warm, with bass, soft drums,
+The music carries the film: original, 120 beats a minute, upbeat and confident, with bass, drums,
 chords and a small tune that changes from part to part. It holds its breath before the product
 appears, then the groove starts. Landings, clicks and headlines fall on the beat, and each has its own
 small sound in key with the music.

@@ -1,6 +1,6 @@
 ---
 name: film
-description: Make a video of a product or feature - a demo that walks a new user through it with voice and captions, a chill intro with few words and music, or a fast ad. Use only when the user asks for a video, such as "film this feature", "blip intro film" or /film. Never on your own. Pictures for pull request reviewers are `tada`.
+description: Make a video of a product or feature - a demo that walks a new user through it with voice and captions, a quick intro with few words and music, or a fast ad. Use only when the user asks for a video, such as "film this feature", "blip intro film" or /film. Never on your own. Pictures for pull request reviewers are `tada`.
 ---
 
 # Film

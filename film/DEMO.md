@@ -1,6 +1,6 @@
 # Demo
 
-A calm walkthrough, 35 to 50 seconds. At the end a first-time user knows the problem, the app and how
+A clear walkthrough, 35 to 50 seconds. At the end a first-time user knows the problem, the app and how
 to use it.
 
 ## Write it
