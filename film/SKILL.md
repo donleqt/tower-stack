@@ -44,8 +44,9 @@ hype. Cut settings, setup and side features.
 - Everything on screen is the real app, running from a throwaway folder and port. Fill it
   with made-up data that sounds like a real day, never "Test 1".
   Fake only what a test browser lacks, such as
-  a backend, a push or a lock screen, with the words the app really sends. Never the app's own screen. Another app that it opens may be a plain
+  a backend, a push or a lock screen, with the words the app really sends. Never the app's own screen. Another app that it opens or runs in may be a
   stand-in, answered by `context.route`: tell the user.
+- Film it where people use it, even inside another app.
 - Show only what works for a new user. If it needs a setting turned on, tell the user.
 - Never show private data: names, emails, addresses, codes, tokens, company names. Don't
   open the user's own account, browser profile or settings folder, or their running copy.
@@ -59,11 +60,11 @@ hype. Cut settings, setup and side features.
 With the name covered, someone who knows the product should say: this film is by the same people.
 Everything you add, such as grounds, type, captions, marks, cards and the end, looks like their best poster.
 
-Look at pictures of what it shows the world: its website (for an internal tool, the brand's), the app, the icon,
-the top of its README. Read exact values from the running pages (`getComputedStyle`) or its code. Then write
+What you add follows the brand: its website, the company's for an internal tool, or the app when there is neither.
+What you film keeps its own look. Look at pictures of both, the icon, and the top of its README. Read exact values from the running pages (`getComputedStyle`) or its code. Then write
 `look.md` in the scratch folder, each line with where you saw it:
 
-- **Colors, and the job of each**: weigh each by how much of the product people see in it, over several screens.
+- **Colors, and the job of each**: weigh each by how much of the brand people see in it, over several screens.
   Grounds, ink and accent come from what is everywhere; a color seen once stays a one-off or stays out. The icon
   counts: its ground can fill a scene. An accent that means something keeps that meaning and stays small.
 - **Type**: family, weights, size against its neighbors, tracking, case, left or centered. Use the product's own font
@@ -72,7 +73,6 @@ the top of its README. Read exact values from the running pages (`getComputedSty
 - **Its own thing**: what people meet there again and again and nobody else has, such as a kind of picture, a shape or a detail of the icon.
 - **Mood and motion**: calm or loud, and how its own things move.
 
-When the website and the app differ, what you add follows the website, and the app stays itself in its window.
 A piece the app already has, such as a status tag, keeps the app's own look wherever you draw it.
 
 Every scene comes from `look.md`, and the film still has highs and lows: the big moments, such as the product's
