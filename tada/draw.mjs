@@ -3,12 +3,12 @@ import { spawn } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { openBrowser } from "./browser.mjs";
+import { openBrowser, steady } from "./browser.mjs";
 import { readInk } from "./ink.mjs";
 import lookOf, { fonts, rough, wave } from "./look.mjs";
 
 const session = `tada-draw-${process.pid}`;
-const run = openBrowser(session);
+const run = openBrowser(session, steady);
 const browser = (...args) => run(args);
 
 function load(file) {
@@ -286,7 +286,7 @@ ${look.clean ? ".frame,.app{border-radius:0}" : ""}`;
 // Starts the browser `draw` will use while the caller does something else. Gives back how to close it unused.
 export const warm = () =>
   new Promise((done) => {
-    spawn("agent-browser", ["--session", session, "open", "about:blank"], { stdio: "ignore" }).on("error", () => done()).on("close", () => done(() => browser("close")));
+    spawn("agent-browser", ["--session", session, ...steady, "open", "about:blank"], { stdio: "ignore" }).on("error", () => done()).on("close", () => done(() => browser("close")));
   });
 
 // Returns one { out, night, seconds, zoom } per spec. `night` is the twin for GitHub's dark theme, when it has one. `zoom` is the size of the app in the picture.

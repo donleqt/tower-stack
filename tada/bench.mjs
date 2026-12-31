@@ -7,7 +7,7 @@ import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSyn
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { openBrowser } from "./browser.mjs";
+import { openBrowser, steady } from "./browser.mjs";
 import { draw } from "./draw.mjs";
 import { looksSame } from "./same.mjs";
 
@@ -71,7 +71,7 @@ function stateOf(files) {
 function run() {
   const drawnFrom = inputs();
   const session = `tada-bench-${process.pid}`;
-  const browser = openBrowser(session);
+  const browser = openBrowser(session, steady);
   const capture = {};
   const wrong = [];
   const twice = specs(dirs.mine).filter((f) => existsSync(join(here, "samples", f)));

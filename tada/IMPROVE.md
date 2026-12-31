@@ -3,6 +3,16 @@
 Keep two layers apart: SKILL.md decides what to prove and how to show it; the scripts
 capture, mark and draw, and know nothing about the pull request.
 
+**A new look**: settle it with the user on pictures first, then follow **The look**.
+
+- Try it in a scratch copy of the skill, on a real app's screenshot inside a mock pull
+  request page, in the page's light and dark theme.
+- Start with a few clearly different directions. Once one is picked, change one thing a
+  round, so you know what the user is choosing.
+- Nothing you draw may look like part of the app's own UI.
+- Keep the settled picture and its spec outside the repo. Once the look is in the skill, draw
+  that spec again: it must match pixel by pixel.
+
 **The look**: change `look.mjs`, or `draw.mjs` when a setting is not enough.
 
 1. `node bench.mjs` redraws all samples and prints seconds a picture against the
