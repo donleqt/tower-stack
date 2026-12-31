@@ -301,7 +301,7 @@ async function paint({ claim, shots, look, wave, scale, frames }) {
     faded(c, comes, () => {
       titled(c).fillStyle = look.ink;
       c.fillText(claim, look.edge, 34);
-      if (!look.plain) {
+      if (!look.plain && shots.some((s) => s.name === "before")) {
         c.save();
         c.translate(look.edge, 49);
         Object.assign(c, { strokeStyle: look.underline, lineWidth: wave.line, lineCap: "round" });

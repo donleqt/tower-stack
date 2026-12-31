@@ -276,7 +276,7 @@ const css = (look) => `
 html{min-height:100vh;${paper(look)}}html.night{${paper({ ...look, ...look.night })}}
 body{width:${look.width}px;padding:28px ${look.edge}px ${look.edge}px;background:var(--paper);color:var(--ink);font:500 ${look.text}px/1.35 ${look.family},system-ui;-webkit-font-smoothing:antialiased}
 h1{font-size:${look.title}px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance}
-h1::after{content:"";display:block;width:${wave.width}px;height:${wave.height}px;margin-top:2px;background:${underline(look)}}
+h1::after{content:"";display:block;width:${wave.width}px;height:${wave.height}px;margin-top:2px;background:${underline(look)}}body:not(:has(.quiet)) h1::after{display:none}
 main{display:grid;align-items:start;gap:${look.shotGap}px}
 .lone h1{text-align:center}.lone h1::after{margin-inline:auto}.lone main{justify-content:center}
 .claims section{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}

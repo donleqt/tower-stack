@@ -13,7 +13,7 @@ const hand = {
   gap: "#d6246e", // a measured gap between two elements
   padding: "#0f766e", // measured padding inside one
   ink: "#23211f",
-  underline: "#e3d5bd", // the wavy line under a claim, which tells it from the pull request's own headings
+  underline: "#e3d5bd", // the wavy line under a claim, only next to a "before", whose colour it shares
   paper: "#fff",
   edgeLine: "transparent", // round the app; a drawn one looks like a part of the app
   shadow: [[1, 3, "rgb(35 33 31/.1)"], [10, 28, "rgb(35 33 31/.16)"]], // under it: down, blur, colour
