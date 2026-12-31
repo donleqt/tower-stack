@@ -15,7 +15,7 @@ const clips = samples.filter((s) => s !== "checks");
 
 // The scripts and every sample, so an edit to either asks for a new run.
 const inputs = () => {
-  const files = [...readdirSync(here).filter((f) => f.endsWith(".mjs")), "samples/demo.html", "photos/peaks.jpg", ...readdirSync(join(here, "fonts")).map((f) => `fonts/${f}`), ...samples.map((s) => `samples/clips/${s}.json`)];
+  const files = [...readdirSync(here).filter((f) => f.endsWith(".mjs")), "samples/demo.html", ...readdirSync(join(here, "fonts")).map((f) => `fonts/${f}`), ...samples.map((s) => `samples/clips/${s}.json`)];
   return createHash("sha256").update(files.map((f) => readFileSync(join(here, f))).join()).digest("hex");
 };
 const run = (command, args) => new Promise((done) => execFile(command, args, { encoding: "utf8" }, (error, stdout, stderr) => done({ failed: Boolean(error), stdout, stderr })));

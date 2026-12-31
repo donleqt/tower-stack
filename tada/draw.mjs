@@ -263,9 +263,9 @@ const named = ({ back, text, line, lineWidth, shadow, tilt }) => `--back:${back}
 
 const css = (look) => `
 *{box-sizing:border-box;margin:0}
-html{min-height:100vh;${paper(look)}}${look.night ? `html.night{${paper({ ...look, ...look.night })}}` : ""}
-body{width:${look.width}px;padding:28px ${look.edge}px ${look.edge}px;background:${look.photo ? `url(${look.photo}) 50% ${look.photoTop * 100}%/cover` : "var(--paper)"};color:var(--ink);font:500 ${look.text}px/1.35 Hand,system-ui;-webkit-font-smoothing:antialiased}
-h1{font-size:${look.title}px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance;text-shadow:${look.inkShadow}}
+html{min-height:100vh;${paper(look)}}html.night{${paper({ ...look, ...look.night })}}
+body{width:${look.width}px;padding:28px ${look.edge}px ${look.edge}px;background:var(--paper);color:var(--ink);font:500 ${look.text}px/1.35 Hand,system-ui;-webkit-font-smoothing:antialiased}
+h1{font-size:${look.title}px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance}
 h1::after{content:"";display:block;width:${wave.width}px;height:${wave.height}px;margin-top:2px;background:${underline(look)}}
 main{display:grid;align-items:start;gap:${look.shotGap}px}
 .lone h1{text-align:center}.lone h1::after{margin-inline:auto}.lone main{justify-content:center}
@@ -313,7 +313,7 @@ export function draw(files) {
           return out;
         };
         const out = shoot(false, `${base}.png`);
-        const night = data.look.night && !dark ? shoot(true, `${base}.on-dark.png`) : undefined; // a dark app sinks into dark paper
+        const night = dark ? undefined : shoot(true, `${base}.on-dark.png`); // a dark app sinks into dark paper
         return { out, night, seconds: (performance.now() - start) / 1000, zoom };
       } finally {
         rmSync(page, { force: true });

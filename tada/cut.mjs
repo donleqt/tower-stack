@@ -75,14 +75,9 @@ async function paint({ claim, shots, look, wave, scale, frames }) {
     await image.decode();
     return image;
   };
-  const photo = look.photo && (await picture(look.photo));
   const paper = (c) => {
     c.fillStyle = look.paper;
     c.fillRect(0, 0, stage.w, stage.h);
-    if (!photo) return;
-    const grow = Math.max(stage.w / photo.width, stage.h / photo.height); // as CSS "cover"
-    const [w, h] = [photo.width * grow, photo.height * grow];
-    c.drawImage(photo, (stage.w - w) / 2, (stage.h - h) * look.photoTop, w, h);
   };
   const drawn = (draw) => {
     const canvas = Object.assign(document.createElement("canvas"), { width: stage.w * scale, height: stage.h * scale });

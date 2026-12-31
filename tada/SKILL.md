@@ -80,8 +80,6 @@ claim. Keep the 1 to 3 that carry the pull request, and try, open or check nothi
    - `"dim": true` on a shot darkens all but the marked spot. Draw it plain first; dim only
      when one small spot on a full, busy page still gets lost. Never when colour, spacing
      or layout is the change.
-   - `"look": "peaks"` at the top of the spec puts a mountain photo behind every picture
-     and clip. Only when the user asks for it.
    - `"hover": true` on a shot keeps the mouse where you left it, for a tooltip.
    - Two or more notes in a shot get numbers, counted down the page. Set `n` on them only
      to give the same thing the same number in every shot.

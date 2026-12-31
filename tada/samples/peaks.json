@@ -1,9 +1,0 @@
-{
-  "look": "peaks",
-  "claim": "Late deliveries come first, each with its customer",
-  "size": [430, 700],
-  "shots": {
-    "before": { "crop": "main ul", "pad": 8, "notes": [{ "n": 1, "at": "li:last-child b", "text": "Late, yet at the bottom" }, { "n": 2, "at": "li small >> Due 9 March", "text": "No customer" }] },
-    "after": { "page": "visit", "crop": "main ul", "pad": 8, "notes": [{ "n": 1, "at": "li:first-child b", "text": "Now on top" }, { "n": 2, "at": "li small >> Linden Bakery", "text": "Customer shown" }] }
-  }
-}

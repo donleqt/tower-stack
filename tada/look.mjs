@@ -11,7 +11,6 @@ const hand = {
   gap: "#d6246e", // a measured gap between two elements
   padding: "#0f766e", // measured padding inside one
   ink: "#23211f",
-  inkShadow: "none",
   underline: "#e3d5bd", // the wavy line under a claim, which tells it from the pull request's own headings
   paper: "#fff",
   edgeLine: "transparent", // round the app; a drawn one looks like a part of the app
@@ -37,7 +36,7 @@ const hand = {
   minZoom: 0.75, // as many shots side by side as fit without shrinking them further than this
 };
 
-// What a spec with `"look": "<name>"` changes. `photo` covers the paper, `clean` allows no notes.
+// What a spec with `"look": "<name>"` changes. `clean` allows no notes.
 const looks = {
   clean: {
     clean: true,
@@ -45,15 +44,6 @@ const looks = {
     shadow: [],
     night: { ...hand.night, shadow: [] },
     title: 26,
-  },
-  peaks: {
-    photo: "peaks.jpg",
-    photoTop: 0.35, // 0 to 1: how much of what a short picture cuts off goes at the top; the sky is darker there
-    ink: "#fff",
-    inkShadow: "0 0 3px rgb(10 20 60/.45),0 1px 14px rgb(10 20 60/.7)", // keeps a claim readable on pale sky
-    speed: "#fff",
-    shadow: [[16, 38, "rgb(10 15 50/.34)"], [3, 8, "rgb(10 15 50/.18)"]],
-    night: undefined, // the photo suits both themes
   },
 };
 
@@ -76,6 +66,5 @@ export const wave = { path: "M3 7c22-5 40-4 60-2s36 3 56 0 32-3 48-1", width: 17
 export default function lookOf({ look }, file) {
   if (look === undefined) return hand;
   if (!Object.hasOwn(looks, look)) throw new Error(`${file}: there is no look "${look}", use ${Object.keys(looks).join(" or ")}, or leave it out`);
-  const { photo } = looks[look];
-  return { ...hand, ...looks[look], photo: photo && `data:image/jpeg;base64,${data(`photos/${photo}`)}` };
+  return { ...hand, ...looks[look] };
 }

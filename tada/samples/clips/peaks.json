@@ -1,9 +1,0 @@
-{
-  "look": "peaks",
-  "claim": "A packed order leaves the list",
-  "size": [390, 440, 2],
-  "shots": {
-    "before": { "page": "ship-before", "steps": [{ "press": "#pack li:first-child button", "then": { "at": "#pack b >> Oolong", "text": "It stays" } }] },
-    "after": { "page": "ship-after", "steps": [{ "press": "#pack li:first-child button", "then": { "at": "#boat b >> Oolong", "text": "It waits here" } }] }
-  }
-}

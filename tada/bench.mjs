@@ -19,7 +19,7 @@ const historyFile = join(home, "history.jsonl");
 const history = existsSync(historyFile) ? readFileSync(historyFile, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
 const note = (entry) => appendFileSync(historyFile, `${JSON.stringify({ at: new Date().toISOString(), version, ...entry })}\n`);
 const version = createHash("sha256")
-  .update(["look.mjs", "draw.mjs", "ink.mjs", "capture.mjs", "browser.mjs", "same.mjs", "photos/peaks.jpg", ...readdirSync(join(here, "fonts")).map((f) => `fonts/${f}`)].map((f) => readFileSync(join(here, f))).join())
+  .update(["look.mjs", "draw.mjs", "ink.mjs", "capture.mjs", "browser.mjs", "same.mjs", ...readdirSync(join(here, "fonts")).map((f) => `fonts/${f}`)].map((f) => readFileSync(join(here, f))).join())
   .digest("hex")
   .slice(0, 7);
 const base64 = (file) => readFileSync(file, "base64");
