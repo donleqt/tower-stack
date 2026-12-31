@@ -267,8 +267,9 @@ h1{font-weight:600;letter-spacing:-.035em;margin-bottom:22px}h1::after{display:n
 .tag,.label{font-family:"${look.noteFamily}",${look.family},monospace;font-weight:500;letter-spacing:-.02em}
 .tag{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:16px;padding:0 0 9px;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:0;background:none;color:var(--ink);font-size:12.5px;line-height:20px}
 .quiet .tag{color:color-mix(in srgb,var(--ink) 62%,transparent)}
-.tag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--dot)}
-.label{padding:6px 11px;font-size:12px}.label svg{filter:drop-shadow(var(--lift))}`;
+body:has(.quiet) .tag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--dot)}
+.label{padding:6px 11px;font-size:12px}.label svg{filter:drop-shadow(var(--lift))}
+body:not(:has(.quiet)) .label circle{display:none}`;
 
 const css = (look) => `
 *{box-sizing:border-box;margin:0}
