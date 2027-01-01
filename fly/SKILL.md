@@ -73,12 +73,14 @@ says to land; then stop the builders and clean up after them.
   on a question, and report every decision on their return.
 - **Thin slices**: each build is one small working step the user can try.
   Independent slices fly in parallel.
-- **Briefs** are self-contained and end with a "not tested" list. An unknown
+- **Briefs** are self-contained, have the pull request opened with `/pr`, and end
+  with a "not tested" list. An unknown
   fact gets a read-only spike before a build. Unattended commands must
   not stop on a permission prompt: use fixed paths, and a CLI before a browser.
 - **Models**: give each builder the cheapest model that can do the job well.
 - **Evidence bar**: the change is used like the user would, in the real app,
-  and captured. Tests alone are not evidence.
+  and captured on the pull request with `tada`; when nothing should look
+  different, a shot of it working. Tests alone are not evidence.
 - **Merge bar**: builder idle, CI green on the head, review threads resolved,
   and you opened that evidence yourself. Architecture changes get a closer
   look, and the user hears what shifted.
