@@ -28,6 +28,14 @@ If no folder is yours, or your `radar-thread` is missing or its thread is gone,
 read [SETUP.md](SETUP.md). Check when this skill loads, when the user asks what's
 up, and when a cockpit reports here because it couldn't reach Radar.
 
+## Doctor
+
+When the user says "tower doctor", check what can really break and report one
+line each: this tower's folder and `tower-thread`, `radar-thread` and that
+Radar's thread exists, Radar's schedule is enabled and its last run did not
+fail, and auto-compaction from setup still applies. Fix what is safe; if the
+folder or Radar is gone, follow [SETUP.md](SETUP.md). Don't touch flights.
+
 ## Work
 
 - **Look, then answer**: the user also decides in the flights, so your memory
