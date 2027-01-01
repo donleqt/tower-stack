@@ -273,7 +273,7 @@ body:not(:has(.quiet)) .label circle{display:none}`;
 
 const css = (look) => `
 *{box-sizing:border-box;margin:0}
-html{min-height:100vh;${paper(look)}}html.night{${paper({ ...look, ...look.night })}}
+html{min-height:100vh;${paper(look)}}html.night{${paper({ ...look, ...look.night })}}html.night.dim{${paper({ ...look, ...look.night, edgeLine: "rgb(255 255 255/.14)" })}}
 body{width:${look.width}px;padding:28px ${look.edge}px ${look.edge}px;background:var(--paper);color:var(--ink);font:500 ${look.text}px/1.35 ${look.family},system-ui;-webkit-font-smoothing:antialiased}
 h1{font-size:${look.title}px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance}
 h1::after{content:"";display:block;width:${wave.width}px;height:${wave.height}px;margin-top:2px;background:${underline(look)}}body:not(:has(.quiet)) h1::after{display:none}
@@ -299,7 +299,7 @@ export const warm = () =>
     spawn("agent-browser", ["--session", session, ...steady, "open", "about:blank"], { stdio: "ignore" }).on("error", () => done()).on("close", () => done(() => browser("close")));
   });
 
-// Returns one { out, night, seconds, zoom } per spec. `night` is the twin for GitHub's dark theme, when it has one. `zoom` is the size of the app in the picture.
+// Returns one { out, night, seconds, zoom } per spec. `night` is the twin for GitHub's dark theme. `zoom` is the size of the app in the picture.
 export function draw(files) {
   try {
     browser("open", "about:blank"); // so the first picture's time is not the browser's start
@@ -317,13 +317,14 @@ export function draw(files) {
         if (error) throw new Error(`${file}: ${error}`);
         if (h > data.look.width * data.look.tallest) throw new Error(`${file}: the picture would be ${Math.round(h)}px tall, over ${Math.round(data.look.width * data.look.tallest)}: crop the smallest element that holds the change, or narrow the viewport so the shots stand side by side`);
         browser("set", "viewport", `${data.look.width}`, `${Math.ceil(h)}`, "2");
+        browser("eval", `document.documentElement.classList.toggle("dim", ${dark})`); // a dark app needs an edge on dark paper
         const shoot = (night, out) => {
           browser("eval", `document.documentElement.classList.toggle("night", ${night});new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))`); // or the change shows
           browser("screenshot", out);
           return out;
         };
         const out = shoot(false, `${base}.png`);
-        const night = dark ? undefined : shoot(true, `${base}.on-dark.png`); // a dark app sinks into dark paper
+        const night = shoot(true, `${base}.on-dark.png`);
         return { out, night, seconds: (performance.now() - start) / 1000, zoom };
       } finally {
         rmSync(page, { force: true });

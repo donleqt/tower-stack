@@ -103,7 +103,7 @@ claim. Keep the 1 to 3 that carry the pull request, and try, open or check nothi
 3. Capture and draw: `node <skill>/capture.mjs late-orders.json before <s1> after <s2> draw`.
    Shots of one session go one by one, `draw` after the last.
    Beside `late-orders.png` this draws a twin for readers of GitHub's dark theme,
-   `late-orders.on-dark.png`, unless the app itself is dark. Only the paper differs, so
+   `late-orders.on-dark.png`. Only the paper differs, so
    step 5 skips the twin.
    An error says what to fix, such as the locator, viewport or state. Never work around
    it, and don't read the scripts' source.
