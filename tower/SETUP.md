@@ -17,11 +17,14 @@ Propose this setup in one message and do all of it on one yes:
    its id in `radar-thread`.
 3. Have Radar schedule its own check, every 30 minutes in its thread with a fresh
    session, its folder in the prompt: you can't schedule into another thread.
-4. Run Radar's check once. The setup is done when it has answered.
-5. For an added tower, propose which running flights move to it. On a yes, set the
+4. Turn on auto-compaction for every agent client and provider in use, starting
+   near 200k tokens, not a percentage of the model's window; confirm it applies,
+   since some clients need a restart.
+5. Run Radar's check once. The setup is done when it has answered.
+6. For an added tower, propose which running flights move to it. On a yes, set the
    `Tower:` line in their logs, tell their cockpits, and move their items from the
    old tower's `seen.json` to yours.
-6. Tell the user what now runs and when, and that it uses tokens on quiet days
+7. Tell the user what now runs and when, and that it uses tokens on quiet days
    too.
 
 ## Radar is gone

@@ -24,4 +24,3 @@ Run candidates in parallel subagents and time them. Test a provider's models onl
 - **Subagent analysis**: a short buggy code snippet; keep if it names the bug and a correct fix.
 - **Radar sort**: 3 reports with a known answer; keep if correct under ~60s; fastest primary, next fallback.
 - **Effort**: lowest level matching the best answer; go higher only if it clearly helps.
-- **Compaction**: start auto-compaction at a fixed budget near 200k tokens, not a share of the model's full window.
