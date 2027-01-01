@@ -32,6 +32,9 @@ up, and when a cockpit reports here because it couldn't reach Radar.
 
 - **Look, then answer**: the user also decides in the flights, so your memory
   goes stale. Check a fact at its source before you state it.
+- **Models**: when the user asks about model presets or costs, read
+  [PRESETS.md](PRESETS.md), fill it for their providers, and save it in the
+  tower's folder.
 - **Stay free**: the user and Radar should never wait behind your work. Answer,
   relay and hand out; anything past a few quick lookups goes to a background
   helper (`delegate_task`), or to the cockpit that owns it. Say in one line what
