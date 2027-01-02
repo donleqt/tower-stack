@@ -83,4 +83,8 @@ folder or Radar is gone, follow [SETUP.md](SETUP.md). Don't touch flights.
   chat may have been cleared.
 - **Report**: speak up unasked only when something needs the user now, broke, is
   ready to try or went live. No progress, no receipts. The rest waits until the user
-  asks.
+  asks. Mark what needs the user **🔔 Needs you:** (only they can do it)
+  or **🔔 Your call:** (a decision, with your pick). Use each label once per flight, asks
+  nested under it, each starting with a verb.
+  Group flights under ✈️ **In the air**, ⏸️ **Holding**, 🛬 **Landed** and
+  ⚠️ **Turned back** (say why): one line each, its name linked to its thread.
