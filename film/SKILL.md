@@ -87,8 +87,13 @@ set the words in the brand's ink.
 
 For an intro or ad, let the user choose first: 3 boards of about 6 stills, the same story, each
 built on a different idea, not the same one in new colors, plus 3 short music clips. Suggest one
-board and one clip, and say why. Then test the hardest movement for a few seconds, with sound,
-before the whole film. If they can't choose now, go with your suggestion and say so.
+board and one clip, and say why. If they can't choose now, go with your suggestion and say so.
+
+Their pick is not a yes to build, even when they say "build it". First show a storyboard of the
+whole film as one sheet of pictures: for each scene its picture, seconds, words on screen and how it
+turns into the next. Then stop, and build only after their yes to it.
+
+Then test the hardest movement for a few seconds, with sound, before the whole film.
 
 A video is one page drawn from the time alone, so every frame is exact. Work in a scratch folder,
 never in the project, with:
