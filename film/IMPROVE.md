@@ -9,12 +9,11 @@
 - **The making**: give a fresh subagent only this skill and a project it doesn't know. Add date,
   project, model, tokens, minutes and what went wrong to `~/.film/runs.md`.
 
-## Known limits of the launch ad
+## Known limits of intro, demo and ad
 
-- One regular voice, copied from 7 seconds of a made-up man. Nobody has compared it with other voices since.
+- The ad has one regular voice, copied from 7 seconds of a made-up man. Nobody has compared it with other
+  voices since.
 - The agent can't hear: pitch, movement and line ends are measured, a robotic or odd read is not.
-- Every ad starts from one sample, so two ads can look and sound alike. There is one tempo, 120 beats.
+- No motion blur, so a very fast move can look choppy.
 - A product without its own screen gets drawn pictures, which show less than the real app.
-- Nothing checks for empty moments, covered text or a missing "where to get it" but the agent's eye.
-- The music's scenes are moved by hand after each change of timing.
-- Tried on two products, Blip and Tower Stack. No fresh agent has tried the current steps yet.
+- Nothing checks for a missing "where to get it" but the agent's eye.

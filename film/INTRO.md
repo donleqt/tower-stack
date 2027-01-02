@@ -23,7 +23,7 @@ to get it.
 
 ## Sound
 
-`node <skill>/launch/launch.mjs <folder> sound` makes `<name>.mp4`. No `lines` in `ad.json`.
+No voice.
 
 The music carries the film: original, 120 beats a minute, upbeat and confident, with bass, drums,
 chords and a small tune that changes from part to part. It holds its breath before the product

@@ -1,6 +1,6 @@
 """Reads the whole script several times, cuts each read into its lines and measures it.
 
-Run by launch.mjs: voice.py read <first> <count>, then voice.py cut.
+Run by voice.mjs: voice.py read <first> <count>, then voice.py cut.
 """
 
 import json

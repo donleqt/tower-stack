@@ -5,13 +5,14 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 
 /** The voice and its model are big, so they stay out of the skill. */
 export const HOME = process.env.FILM_HOME ?? `${homedir()}/.film`;
 const MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
 
 /** Runs as a process of its own: the voice crashes Node when it stops, and hides the errors of others. */
-if (import.meta.main) {
+if (import.meta.main && process.argv[2].startsWith("{")) {
   if (!existsSync(`${HOME}/node_modules/kokoro-js`)) {
     console.error(`No voice in ${HOME}. Do the setup in SKILL.md first.`);
     process.exit(1);
@@ -47,3 +48,11 @@ export const speak = (lines, folder, { speed = 1, voice = "af_heart" } = {}) => 
   // Kokoro saves 32-bit float at 24 kHz, in one channel, after a header of 44 bytes.
   return files.map(({ path }) => ({ path, seconds: (readFileSync(path).length - 44) / 4 / 24_000 }));
 };
+
+// node speak.mjs <folder> [--voice <name>] "First line." "Second line."
+if (import.meta.main && !process.argv[2].startsWith("{")) {
+  const { positionals: [folder, ...lines], values } = parseArgs({ allowPositionals: true, options: { voice: { type: "string" } } });
+  for (const [n, { path, seconds }] of speak(lines, folder, values).entries()) {
+    console.log(`${seconds.toFixed(2)} s ${path}: ${lines[n]}`);
+  }
+}

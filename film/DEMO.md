@@ -32,11 +32,6 @@ to use it.
 
 ## Sound
 
-```sh
-node <skill>/launch/launch.mjs <folder> voice  # speaks the lines, prints how long each takes
-node <skill>/launch/launch.mjs <folder> sound  # <name>.mp4: silent.mp4 with voice, music and sounds
-```
-
-`voice` first, then set each `at`, and time the pictures to the words: an action happens as it is
-said. Soft, warm music that starts sparse and opens up when the product lands. A quiet sound for each
-click, key and landing.
+Speak the lines first, then set each scene's `data-start` from their seconds, and time the pictures to
+the words: an action happens as it is said. Soft, warm music that starts sparse and opens up when the
+product lands. A quiet sound for each click, key and landing.

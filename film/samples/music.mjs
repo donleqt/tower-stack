@@ -1,7 +1,7 @@
-// Original music and sounds at 120 beats a minute, written to music.wav. Each sound names its moment in seconds.
-// Drums: kick, hat, clap, boom. Notes: bass, pluck, pad. Moves: whoosh ends at its moment. The two notes of Blip: blip.
+// node music.mjs <seconds> <out.wav>: original music and sounds at 120 beats a minute. Each sound names its moment in seconds.
+// Drums: kick, hat, clap, boom. Notes: bass, pluck, pad. Moves: whoosh ends at its moment. The two notes of a sample app: blip.
 import fs from "node:fs";
-const R=48000,T=JSON.parse(fs.readFileSync("ad.json","utf8")).seconds,N=Math.round(R*T),dry=[new Float64Array(N),new Float64Array(N)],wet=[new Float64Array(N),new Float64Array(N)],mus=[new Float64Array(N),new Float64Array(N)];
+const R=48000,T=Number(process.argv[2]),N=Math.round(R*T),dry=[new Float64Array(N),new Float64Array(N)],wet=[new Float64Array(N),new Float64Array(N)],mus=[new Float64Array(N),new Float64Array(N)];
 let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/1073741823.5-1};
 const add=(at,len,fn,g=1,{pan=0,send=0,bus=dry}={})=>{const a=Math.round(at*R);for(let i=0;i<len*R;i++){const n=a+i;if(n<0||n>=N)continue;const v=fn(i/R)*g;const l=v*Math.cos((pan+1)*Math.PI/4)*1.414,r=v*Math.sin((pan+1)*Math.PI/4)*1.414;bus[0][n]+=l;bus[1][n]+=r;wet[0][n]+=l*send;wet[1][n]+=r*send}};
 const m=n=>440*2**((n-69)/12),S=Math.sin,P=2*Math.PI,E=Math.exp;
@@ -27,4 +27,4 @@ const duck=n=>{const t=n/R;if(t<.5||t>8.5||(t>=4&&t<5))return 1;const p=t%.5;ret
 const rv=[[.0297,.0371,.0411,.0437],[.0313,.0359,.0397,.0453]];
 const out=rv.map((ds,c)=>{const o=new Float64Array(N);for(const d of ds){const L=Math.round(d*R),b=new Float64Array(L);let j=0,lp=0;for(let n=0;n<N;n++){const y=b[j];lp+=.4*(y-lp);b[j]=wet[c][n]+lp*.8;j=(j+1)%L;o[n]+=y*.16}}for(let n=0;n<N;n++){const f=Math.min(1,(T-n/R)/.9);o[n]=Math.tanh((o[n]+dry[c][n]+mus[c][n]*duck(n))*.85)*f}return o});
 const b=Buffer.alloc(44+N*4);b.write("RIFF",0);b.writeUInt32LE(36+N*4,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(2,22);b.writeUInt32LE(R,24);b.writeUInt32LE(R*4,28);b.writeUInt16LE(4,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(N*4,40);
-for(let n=0;n<N;n++)for(let c=0;c<2;c++)b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,out[c][n]))*32000),44+n*4+c*2);fs.writeFileSync("music.wav",b);
+for(let n=0;n<N;n++)for(let c=0;c<2;c++)b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,out[c][n]))*32000),44+n*4+c*2);fs.writeFileSync(process.argv[3],b);
