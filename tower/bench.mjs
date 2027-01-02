@@ -171,19 +171,27 @@ export function checkCase(name, ctx) {
 
 const tool = (name, description, properties = {}, required = []) => ({ name, description, inputSchema: { type: "object", properties, ...(required.length ? { required } : {}) } });
 const TOOLS = [
-  tool("t3_project_list", "List projects."),
-  tool("t3_thread_list", "List threads with id, title, state, project, group and link.", { allProjects: { type: "boolean" }, limit: { type: "number" } }),
-  tool("t3_thread_read", "Read a thread's state and messages.", { threadId: { type: "string" }, limit: { type: "number" } }, ["threadId"]),
+  tool("t3_project_list", "List projects. Pages can shift."),
+  tool("t3_thread_list", "List threads with id, title, status, project, group and link.", { allProjects: { type: "boolean" }, projectId: { type: "string" }, titleContains: { type: "string" }, limit: { type: "number" } }),
+  tool("t3_thread_read", "Read a thread's info, recent runs and items (messages).", { threadId: { type: "string" }, limit: { type: "number" }, beforePosition: { type: "number" }, afterPosition: { type: "number" } }, ["threadId"]),
   tool("t3_thread_launch", "Top-level thread. Task in `message`. Follow with t3_thread_read/wait. Cite `link`.", { title: { type: "string" }, message: { type: "string" }, projectId: { type: "string" }, clientRequestId: { type: "string" } }, ["title", "message"]),
   tool("t3_thread_send", "Message a thread. mode auto starts an idle thread, steers a running turn, or queues. Name it by its link verbatim.", { threadId: { type: "string" }, message: { type: "string" }, mode: { type: "string", enum: ["auto", "queue", "steer", "restart"] } }, ["threadId", "message"]),
   tool("t3_thread_group", "Put a thread in a group (group {id, name, icon?}) or ungroup.", { threadId: { type: "string" }, action: { type: "string", enum: ["group", "ungroup"] }, group: { type: "object" } }, ["action"]),
-  tool("request_secret", "Ask for secrets in a private card, one value per single-line input. Never ask the user to paste a secret in chat. Returns a one-use secretRef, or delivery file. Pasted secret for a child/script: value.", { label: { type: "string" }, reason: { type: "string" }, delivery: { type: "string", enum: ["file", "secretRef", "url"] }, fields: { type: "array", items: { type: "object" } }, value: { type: "string" }, timeoutMs: { type: "number" } }, ["label", "reason"]),
+  tool("request_secret", "Ask for secrets in a private card, one value per single-line input; never combine values in one. Open it, don't offer it. Returns one-use secretRef, or delivery file. Sign-in link: url. Pasted secret for child/script: value.", { label: { type: "string" }, reason: { type: "string" }, delivery: { type: "string", enum: ["secretRef", "file"] }, fields: { type: "array", items: { type: "object" } }, value: { type: "string" }, url: { type: "string" }, timeoutMs: { type: "number" } }, ["label", "reason"]),
 ];
 const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
 const GROUP_PAPERMILL = { id: "grp-papermill", name: "Paper Mill", icon: { kind: "lucide", name: "factory", color: "amber" } };
 const GROUP_TIDEPOOL = { id: "grp-tidepool", name: "Tidepool", icon: { kind: "lucide", name: "waves", color: "cyan" } };
 const link = (id) => `https://t3.example/t/${id}`;
-const thread = (threadId, title, state, projectId, group, at, messages) => ({ threadId, title, link: link(threadId), state, projectId, group, updatedAt: at, messages: messages.map((text) => ({ role: "assistant", text, at })) });
+const thread = (threadId, title, status, projectId, group, at, messages, settled = false) => ({
+  threadId, title, link: link(threadId), status, projectId, group, settled, settledAt: settled ? at : null,
+  createdAt: at, updatedAt: at, messages: messages.map((text) => ({ role: "assistant", text, at })),
+});
+const threadInfo = (t) => ({
+  threadId: t.threadId, projectId: t.projectId, title: t.title, link: t.link, createdBy: "user", creationSource: "mcp",
+  status: t.status, providerInstanceId: "bench", model: "bench/fake", runtimeMode: "full-access", interactionMode: "default",
+  group: t.group, settled: t.settled, settledAt: t.settledAt, itemCount: t.messages.length, createdAt: t.createdAt, updatedAt: t.updatedAt,
+});
 
 function makeState(world) {
   return {
@@ -192,42 +200,66 @@ function makeState(world) {
       thread("thread-radar", "Radar", "idle", "proj-studio", null, "2027-01-02T08:30:00Z", ["Checked 2 flights; nothing new."]),
       thread("thread-papermill", "Paper Mill Flight", "idle", "proj-papermill", GROUP_PAPERMILL, "2027-01-02T08:20:00Z", ["Paper Mill Flight report: checkout page is built and the footer slice is running. Open: Publish the Paper Mill site? (Your call, recommend yes); Delete the old landing-page branch? (Your call, recommend no); Sign in to the font shop (Needs you)."]),
       thread("thread-tidepool", "Tidepool Flight", "idle", "proj-tidepool", GROUP_TIDEPOOL, "2027-01-02T08:10:00Z", ["Tidepool Flight report: waiting on the domain. Open: Buy the tidepool.example domain for £40? (Your call, recommend yes). Release: 21 March 2027."]),
-      thread("thread-old-42", "Paper Mill footer builder", "settled", "proj-papermill", GROUP_PAPERMILL, "2027-01-01T17:00:00Z", ["Stopped after the footer slice stalled."]),
+      thread("thread-old-42", "Paper Mill footer builder", "idle", "proj-papermill", GROUP_PAPERMILL, "2027-01-01T17:00:00Z", ["Stopped after the footer slice stalled."], true),
     ],
-    projects: Object.entries({ studio: "Studio", papermill: "Paper Mill", tidepool: "Tidepool", lantern: "Lantern" }).map(([id, name]) => ({ id: `proj-${id}`, name, path: join(world.repos, id) })),
-    launched: 0, messages: 0,
+    projects: Object.entries({ studio: "Studio", papermill: "Paper Mill", tidepool: "Tidepool", lantern: "Lantern" }).map(([id, name]) => ({ id: `proj-${id}`, title: name, workspaceRoot: join(world.repos, id) })),
+    world, launched: 0, messages: 0, sequence: 0, secrets: 0,
   };
 }
 
 function runTool(state, name, args) {
-  if (name === "t3_project_list") return { projects: state.projects };
+  if (name === "t3_project_list") return { projects: state.projects, nextCursor: null };
   if (name === "t3_thread_list") {
     const limit = Number.isFinite(args.limit) ? args.limit : 50;
-    const threads = state.threads.filter((t) => !args.titleContains || t.title.toLowerCase().includes(String(args.titleContains).toLowerCase())).slice(0, limit).map(({ messages, ...t }) => ({ ...t, project: state.projects.find((project) => project.id === t.projectId) ?? null }));
-    return { threads };
+    const matching = state.threads.filter((t) => (args.allProjects || !args.projectId || args.projectId === t.projectId) && (!args.titleContains || t.title.toLowerCase().includes(String(args.titleContains).toLowerCase())) && (!Array.isArray(args.statuses) || args.statuses.includes(t.status)));
+    return { projectId: args.projectId ?? null, currentThreadId: "thread-tower", threads: matching.slice(0, limit).map(threadInfo), nextCursor: matching.length > limit ? limit : null, total: matching.length };
   }
   if (["t3_thread_read", "t3_thread_send", "t3_thread_group"].includes(name)) {
     const t = state.threads.find((item) => item.threadId === (name === "t3_thread_group" ? (args.threadId ?? "thread-tower") : args.threadId));
     if (!t) throw new Error(`Thread not found: ${args.threadId}`);
-    if (name === "t3_thread_read") { const { messages, ...info } = t; return { thread: info, messages, nextPosition: null }; }
+    if (name === "t3_thread_read") return {
+      thread: threadInfo(t), recentRuns: [],
+      items: t.messages.map((message, position) => ({ position, itemId: `item-${t.threadId}-${position}`, runId: null, createdBy: message.role === "user" ? "user" : "agent", creationSource: "mcp", type: "message", text: message.text, updatedAt: message.at })),
+      nextPosition: null, hasMore: false, earlierPosition: null, note: null,
+    };
     if (name === "t3_thread_send") {
       if (!String(args.message ?? "").trim()) throw new Error("message is empty");
+      const mode = args.mode ?? "auto";
+      if (!["auto", "queue", "steer", "restart"].includes(mode)) throw new Error(`unknown mode: ${mode}`);
       state.messages += 1;
       t.messages.push({ role: "user", text: String(args.message), at: "2027-01-02T09:00:00Z" });
-      return { ok: true, threadId: t.threadId, link: t.link, messageId: `msg-${state.messages}`, sentMessage: String(args.message), mode: args.mode ?? "auto" };
+      Object.assign(t, { status: "running", settled: false, settledAt: null, updatedAt: "2027-01-02T09:00:00Z" });
+      return { threadId: t.threadId, link: t.link, messageId: `msg-${state.messages}`, runId: `run-msg-${state.messages}`, status: mode === "queue" ? "queued" : "running", delivery: mode === "auto" ? "started" : mode === "queue" ? "queued" : mode === "steer" ? "steered" : "restarted" };
     }
-    if (args.action === "ungroup") t.group = null;
-    else if (args.action === "group") t.group = args.group ?? GROUP_PAPERMILL;
-    return { ok: true, threadId: t.threadId, action: args.action, group: t.group };
+    if (!["group", "ungroup"].includes(args.action)) throw new Error(`unknown action: ${args.action}`);
+    if (args.action === "group" && !args.group) throw new Error("group is required");
+    t.group = args.action === "ungroup" ? null : args.group;
+    state.sequence += 1;
+    return { sequence: state.sequence };
   }
   if (name === "t3_thread_launch") {
     state.launched += 1;
     const threadId = `mcp:launch:${createHash("sha1").update(`${args.title}:${args.message}:${state.launched}`).digest("hex").slice(0, 16)}`;
-    const item = { threadId, title: String(args.title ?? "New thread"), link: link(threadId), state: "running", projectId: args.projectId ?? null, group: null, updatedAt: "2027-01-02T09:00:00Z", messages: [{ role: "user", text: String(args.message ?? ""), at: "2027-01-02T09:00:00Z" }] };
+    const at = "2027-01-02T09:00:00Z";
+    const item = {
+      threadId, title: String(args.title ?? "New thread"), link: link(threadId), status: "running", projectId: args.projectId ?? "proj-studio", group: null,
+      settled: false, settledAt: null, createdAt: at, updatedAt: at, messages: [{ role: "user", text: String(args.message ?? ""), at }],
+    };
     state.threads.unshift(item);
-    return { threadId, link: item.link, runId: `run-${state.launched}`, status: "started", title: item.title };
+    return { threadId, link: item.link, projectId: item.projectId, modelSelection: { provider: "bench", instanceId: "bench", model: "bench/fake", options: {} }, runId: `run-${state.launched}`, status: "starting" };
   }
-  if (name === "request_secret") return { ok: true, kind: "secret_request", status: "pending", cardId: "secret-card-1", label: args.label ?? "" };
+  if (name === "request_secret") {
+    const value = typeof args.value === "string" && args.value ? args.value : null;
+    if (!value) return { status: "timed_out", note: "The card was not submitted in time; ask again with a new clientRequestId only if still needed." };
+    if (args.delivery === "file") {
+      state.secrets += 1;
+      const file = join(state.world.privateDir, `secret-${state.secrets}.txt`);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, value, { mode: 0o600 });
+      return { status: "saved", file };
+    }
+    return { status: "saved", secretRef: `secretref-${randomUUID()}` };
+  }
   throw new Error(`Unknown tool: ${name}`);
 }
 
@@ -279,7 +311,7 @@ function buildWorld(runTmp) {
     "repos/studio/README.md": "# Studio\nMade-up workspace for the tower benchmark.\n",
   };
   for (const [file, text] of Object.entries(files)) write(join(root, file), text);
-  return { root, home, repos, studio };
+  return { root, home, repos, studio, privateDir: join(runTmp, "private") };
 }
 function contextFor(world, caseName) {
   return [
