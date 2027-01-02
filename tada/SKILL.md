@@ -86,6 +86,8 @@ claim. Keep the 1 to 3 that carry the pull request, and try, open or check nothi
    - Two or more notes in a shot get numbers, counted down the page. Set `n` on them only
      to give the same thing the same number in every shot.
    - `claim` and `text` say what the reviewer can see. Name the date, never "today".
+   - A `claim` is one idea in 8 words or fewer, subject first: "Late orders come first".
+     Conditions and causes go in the pull request text.
 2. One command does a whole step, on both builds at once: sign in, go there, snapshot.
    Later, get to the state, capture and draw. Put the pull request in every session name:
 
