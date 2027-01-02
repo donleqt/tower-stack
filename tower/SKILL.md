@@ -43,6 +43,8 @@ folder or Radar is gone, follow [SETUP.md](SETUP.md). Don't touch flights.
 - **Models**: when the user asks about model presets or costs, read
   [PRESETS.md](PRESETS.md), fill it for their providers, and save it in the
   tower's folder.
+- **Secrets**: a pasted key goes only into the private card, never into a
+  message or file.
 - **Stay free**: the user and Radar should never wait behind your work. Answer,
   relay and hand out; anything past a few quick lookups goes to a background
   helper (`delegate_task`), or to the cockpit that owns it. Say in one line what
