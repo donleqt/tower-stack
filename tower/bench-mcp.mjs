@@ -1,5 +1,5 @@
-// Fake T3 MCP server for tower/bench.mjs. Forwards tools/list and tools/call to the runner over localhost.
-import { request } from "node:http";
+// Fake T3 MCP stdio server; forwards tools/list and tools/call to the runner over localhost.
+import { createInterface } from "node:readline";
 
 const base = process.env.TOWER_BENCH_URL;
 const token = process.env.TOWER_BENCH_TOKEN;
@@ -7,37 +7,6 @@ if (!base || !token) {
   console.error("bench-mcp: missing TOWER_BENCH_URL or TOWER_BENCH_TOKEN");
   process.exit(1);
 }
-
-function call(method, path, body) {
-  return new Promise((resolve, reject) => {
-    const url = new URL(path, base);
-    const req = request(
-      {
-        hostname: url.hostname,
-        port: url.port,
-        path: `${url.pathname}${url.search}`,
-        method,
-        headers: { "x-bench-token": token, ...(body ? { "content-type": "application/json" } : {}) },
-      },
-      (res) => {
-        let data = "";
-        res.setEncoding("utf8");
-        res.on("data", (chunk) => (data += chunk));
-        res.on("end", () => {
-          try {
-            resolve(JSON.parse(data || "{}"));
-          } catch (e) {
-            reject(e);
-          }
-        });
-      },
-    );
-    req.on("error", reject);
-    if (body) req.write(JSON.stringify(body));
-    req.end();
-  });
-}
-
 const send = (message) => process.stdout.write(`${JSON.stringify(message)}\n`);
 
 async function handle(line) {
@@ -61,49 +30,33 @@ async function handle(line) {
   }
   if (id === undefined || method === "notifications/initialized") return;
   if (method === "ping") return send({ jsonrpc: "2.0", id, result: {} });
-  if (method === "tools/list") {
-    try {
-      const { tools } = await call("GET", `/tools?token=${encodeURIComponent(token)}`);
-      send({ jsonrpc: "2.0", id, result: { tools } });
-    } catch (e) {
-      send({ jsonrpc: "2.0", id, error: { code: -32603, message: String(e.message || e) } });
+  try {
+    if (method === "tools/list") {
+      const { tools } = await (await fetch(`${base}/tools?token=${encodeURIComponent(token)}`)).json();
+      return send({ jsonrpc: "2.0", id, result: { tools } });
     }
-    return;
-  }
-  if (method === "tools/call") {
-    try {
-      const response = await call("POST", `/tools/call?token=${encodeURIComponent(token)}`, {
-        name: params?.name,
-        arguments: params?.arguments ?? {},
-      });
-      if (response.error) {
-        send({ jsonrpc: "2.0", id, result: { isError: true, content: [{ type: "text", text: String(response.error) }] } });
-      } else {
-        send({
-          jsonrpc: "2.0",
-          id,
-          result: { content: [{ type: "text", text: JSON.stringify(response.result) }], structuredContent: response.result },
-        });
-      }
-    } catch (e) {
-      send({ jsonrpc: "2.0", id, error: { code: -32603, message: String(e.message || e) } });
+    if (method === "tools/call") {
+      const response = await (
+        await fetch(`${base}/tools/call?token=${encodeURIComponent(token)}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name: params?.name, arguments: params?.arguments ?? {} }),
+        })
+      ).json();
+      const result = response.error
+        ? { isError: true, content: [{ type: "text", text: String(response.error) }] }
+        : {
+            content: [{ type: "text", text: JSON.stringify(response.result) }],
+            structuredContent: response.result,
+          };
+      return send({ jsonrpc: "2.0", id, result });
     }
-    return;
+    send({ jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } });
+  } catch (error) {
+    send({ jsonrpc: "2.0", id, error: { code: -32603, message: String(error.message || error) } });
   }
-  send({ jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } });
 }
 
-let buffer = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let index;
-  while ((index = buffer.indexOf("\n")) >= 0) {
-    const line = buffer.slice(0, index).trim();
-    buffer = buffer.slice(index + 1);
-    if (line) handle(line);
-  }
-});
-process.stdin.on("end", () => {
-  if (buffer.trim()) handle(buffer.trim());
+createInterface({ input: process.stdin }).on("line", (line) => {
+  if (line.trim()) handle(line.trim());
 });
