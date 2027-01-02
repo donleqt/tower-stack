@@ -93,7 +93,7 @@ Their pick is not a yes to build, even when they say "build it". First show a st
 whole film as one sheet of pictures: for each scene its picture, seconds, words on screen and how it
 turns into the next. Then stop, and build only after their yes to it.
 
-Then test the hardest movement for a few seconds, with sound, before the whole film.
+Then test the hardest movement and any new kind of scene change as a short clip with sound, before the whole film. A change made to stand for an action, such as going through something or turning into something, has to read as that action in the clip; fix it there, not in the full film.
 
 A video is one page drawn from the time alone, so every frame is exact. Work in a scratch folder,
 never in the project, with:
@@ -102,7 +102,10 @@ never in the project, with:
 - `page.html`: 1920 x 1080. `window.seek(t)` draws second `t`, so no CSS animations or timers.
   `window.ready` waits for fonts and pictures. It opens as a file, which blocks modules and `fetch`.
 - `music.mjs`: writes `music.wav`, original music and sounds, 48 kHz stereo. Sounds take their times
-  from the same numbers as the picture.
+  from the same numbers as the picture. Keep the music and the scene sounds in separate files and mix
+  them at the end, so a change of music re-mixes the sound without rebuilding the picture. Music
+  shorter than the film loops in whole bars on the beat, keeps its own ending bar, and the scene
+  sounds are in its key.
 
 `launch/sample/` is a finished ad: use it for how the files fit together, not for its look.
 
@@ -127,7 +130,8 @@ redo what comes from nowhere.
 
 Check: nothing overlaps or is cut at an edge, the text that matters is readable on a phone (28 px or
 more in the frame), nothing stands still for over 3 seconds, every caption is true of its picture, no
-private data. Then give the user the video, its length, and what is staged or drawn. You can't hear
+private data. On the rendered video, check the loudness and that no gap is silent, and look at a
+sheet of stills that includes each scene change. Then give the user the video, its length, and what is staged or drawn. You can't hear
 it: ask them to listen. Publish nothing without their yes.
 
 ## Setup, once
